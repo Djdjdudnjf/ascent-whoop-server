@@ -153,8 +153,12 @@ async def build_snapshot():
             }
 
         rec = await wget(c, "/recovery", token, {"limit": 6})
-        recs = (rec or {}).get("records", [])
-        latest_rec = _latest(recs)
+        # Recovery is generated the morning after each sleep; order by created_at
+        # (newest first) so the latest recovery is today's, not an older one that
+        # was merely recomputed (updated) more recently.
+        recs = sorted((rec or {}).get("records", []),
+                      key=lambda x: x.get("created_at") or "", reverse=True)
+        latest_rec = recs[0] if recs else None
         skins = []
         for x in recs:
             s = (x or {}).get("score") or {}
