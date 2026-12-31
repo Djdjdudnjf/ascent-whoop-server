@@ -1,0 +1,268 @@
+"""
+Ascent — WHOOP snapshot API.
+
+A tiny read-only service that holds Omar's WHOOP connection and returns a
+compact snapshot of his latest data to the Ascent app. No secrets live in
+this code — they come from environment variables on the host.
+
+Endpoints:
+  GET /healthz            -> {"ok": true}
+  GET /api/snapshot       -> latest WHOOP snapshot (requires ?key=API_KEY)
+"""
+import os
+import time
+import logging
+from datetime import datetime, timezone
+
+import httpx
+from fastapi import FastAPI, Query, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("ascent")
+
+WHOOP_API = "https://api.prod.whoop.com/developer/v2"
+TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token"
+
+CLIENT_ID = os.environ.get("WHOOP_CLIENT_ID", "")
+CLIENT_SECRET = os.environ.get("WHOOP_CLIENT_SECRET", "")
+SEED_REFRESH = os.environ.get("WHOOP_REFRESH_TOKEN", "")
+API_KEY = os.environ.get("API_KEY", "")
+REDIS_URL = os.environ.get("REDIS_URL", "")
+SCOPES = "read:profile read:body_measurement read:cycles read:recovery read:sleep read:workout offline"
+
+# ---- rotating refresh-token storage ----------------------------------------
+# WHOOP rotates the refresh token on every use, so we must persist the newest
+# one. Use Redis (Render Key Value) when available; fall back to memory + seed.
+_mem = {"refresh": SEED_REFRESH, "access": "", "access_exp": 0.0}
+_redis = None
+if REDIS_URL:
+    try:
+        import redis  # type: ignore
+        _redis = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+        _redis.ping()
+        log.info("Connected to Redis for token persistence.")
+    except Exception as e:  # pragma: no cover
+        log.warning("Redis unavailable (%s); using in-memory token store.", e)
+        _redis = None
+
+
+def _get_refresh() -> str:
+    if _redis is not None:
+        try:
+            v = _redis.get("whoop_refresh")
+            if v:
+                return v
+        except Exception as e:
+            log.warning("Redis get failed: %s", e)
+    return _mem["refresh"] or SEED_REFRESH
+
+
+def _set_refresh(token: str) -> None:
+    _mem["refresh"] = token
+    if _redis is not None:
+        try:
+            _redis.set("whoop_refresh", token)
+        except Exception as e:
+            log.warning("Redis set failed: %s", e)
+
+
+async def get_access_token(force: bool = False) -> str:
+    now = time.time()
+    if not force and _mem["access"] and now < _mem["access_exp"] - 60:
+        return _mem["access"]
+    refresh = _get_refresh()
+    if not refresh:
+        raise HTTPException(500, "No WHOOP refresh token configured.")
+    data = {
+        "grant_type": "refresh_token",
+        "refresh_token": refresh,
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "scope": SCOPES,
+    }
+    async with httpx.AsyncClient(timeout=20) as c:
+        r = await c.post(TOKEN_URL, data=data,
+                         headers={"Content-Type": "application/x-www-form-urlencoded"})
+    if r.status_code != 200:
+        log.error("Token refresh failed %s: %s", r.status_code, r.text[:300])
+        raise HTTPException(502, "WHOOP token refresh failed.")
+    j = r.json()
+    _mem["access"] = j["access_token"]
+    _mem["access_exp"] = now + int(j.get("expires_in", 3600))
+    if j.get("refresh_token"):
+        _set_refresh(j["refresh_token"])  # store the rotated token
+    return _mem["access"]
+
+
+async def wget(client: httpx.AsyncClient, path: str, token: str, params=None):
+    r = await client.get(f"{WHOOP_API}{path}", params=params,
+                         headers={"Authorization": f"Bearer {token}"})
+    if r.status_code == 401:
+        token = await get_access_token(force=True)
+        r = await client.get(f"{WHOOP_API}{path}", params=params,
+                             headers={"Authorization": f"Bearer {token}"})
+    if r.status_code != 200:
+        log.warning("GET %s -> %s", path, r.status_code)
+        return None
+    return r.json()
+
+
+def _latest(records, key="updated_at"):
+    recs = [x for x in (records or []) if x]
+    if not recs:
+        return None
+    try:
+        return sorted(recs, key=lambda x: x.get(key) or x.get("start") or "", reverse=True)[0]
+    except Exception:
+        return recs[0]
+
+
+def _mins(ms):
+    try:
+        return round(float(ms) / 60000.0)
+    except Exception:
+        return None
+
+
+def _num(x, nd=None):
+    if x is None:
+        return None
+    try:
+        v = float(x)
+        return round(v, nd) if nd is not None else v
+    except Exception:
+        return None
+
+
+async def build_snapshot():
+    token = await get_access_token()
+    out = {"ok": True, "ts": datetime.now(timezone.utc).isoformat()}
+    async with httpx.AsyncClient(timeout=25) as c:
+        prof = await wget(c, "/user/profile/basic", token)
+        if prof:
+            out["name"] = prof.get("first_name")
+
+        body = await wget(c, "/user/measurement/body", token)
+        if body:
+            out["body"] = {
+                "height_m": _num(body.get("height_meter"), 2),
+                "weight_kg": _num(body.get("weight_kilogram"), 1),
+                "max_hr": _num(body.get("max_heart_rate")),
+            }
+
+        rec = await wget(c, "/recovery", token, {"limit": 6})
+        recs = (rec or {}).get("records", [])
+        latest_rec = _latest(recs)
+        skins = []
+        for x in recs:
+            s = (x or {}).get("score") or {}
+            if s.get("skin_temp_celsius") is not None:
+                skins.append(float(s["skin_temp_celsius"]))
+        if latest_rec:
+            s = latest_rec.get("score") or {}
+            skin_c = _num(s.get("skin_temp_celsius"), 2)
+            skin_dev = None
+            if skin_c is not None and len(skins) >= 2:
+                base = sum(skins[1:]) / len(skins[1:])
+                skin_dev = round(skin_c - base, 1)
+            out["recovery"] = {
+                "score": _num(s.get("recovery_score")),
+                "hrv": _num(s.get("hrv_rmssd_milli"), 1),
+                "rhr": _num(s.get("resting_heart_rate")),
+                "spo2": _num(s.get("spo2_percentage")),
+                "skin_c": skin_c,
+                "skin_dev": skin_dev,
+            }
+        scored = [x for x in recs if (x.get("score") or {}).get("recovery_score") is not None]
+        if len(scored) >= 2:
+            out["recovery_prev"] = _num(scored[1]["score"]["recovery_score"])
+        if scored:
+            vals = [float(x["score"]["recovery_score"]) for x in scored]
+            out["recovery_avg"] = round(sum(vals) / len(vals))
+
+        slp = await wget(c, "/activity/sleep", token, {"limit": 6})
+        naps = (slp or {}).get("records", [])
+        latest_sleep = _latest([x for x in naps if not x.get("nap")]) or _latest(naps)
+        if latest_sleep:
+            s = latest_sleep.get("score") or {}
+            stg = s.get("stage_summary") or {}
+            need = s.get("sleep_needed") or {}
+            in_bed = _mins(stg.get("total_in_bed_time_milli"))
+            awake = _mins(stg.get("total_awake_time_milli"))
+            out["sleep"] = {
+                "perf": _num(s.get("sleep_performance_percentage")),
+                "efficiency": _num(s.get("sleep_efficiency_percentage")),
+                "resp": _num(s.get("respiratory_rate"), 1),
+                "in_bed_min": in_bed,
+                "asleep_min": (in_bed - awake) if (in_bed is not None and awake is not None) else None,
+                "deep_min": _mins(stg.get("total_slow_wave_sleep_time_milli")),
+                "rem_min": _mins(stg.get("total_rem_sleep_time_milli")),
+                "light_min": _mins(stg.get("total_light_sleep_time_milli")),
+                "awake_min": awake,
+                "debt_min": _mins(need.get("need_from_sleep_debt_milli")),
+            }
+
+        cyc = await wget(c, "/cycle", token, {"limit": 3})
+        latest_cycle = _latest((cyc or {}).get("records", []))
+        if latest_cycle:
+            s = latest_cycle.get("score") or {}
+            kj = s.get("kilojoule")
+            out["cycle"] = {
+                "strain": _num(s.get("strain"), 1),
+                "avg_hr": _num(s.get("average_heart_rate")),
+                "max_hr": _num(s.get("max_heart_rate")),
+                "cal": round(float(kj) / 4.184) if kj is not None else None,
+                "steps": _num(latest_cycle.get("step_count") or s.get("step_count")),
+            }
+
+        wk = await wget(c, "/activity/workout", token, {"limit": 3})
+        latest_wk = _latest((wk or {}).get("records", []))
+        if latest_wk:
+            s = latest_wk.get("score") or {}
+            kj = s.get("kilojoule")
+            dur = None
+            try:
+                st = datetime.fromisoformat(latest_wk["start"].replace("Z", "+00:00"))
+                en = datetime.fromisoformat(latest_wk["end"].replace("Z", "+00:00"))
+                dur = round((en - st).total_seconds() / 60)
+            except Exception:
+                pass
+            out["workout"] = {
+                "sport": latest_wk.get("sport_name"),
+                "strain": _num(s.get("strain"), 1),
+                "avg_hr": _num(s.get("average_heart_rate")),
+                "max_hr": _num(s.get("max_heart_rate")),
+                "cal": round(float(kj) / 4.184) if kj is not None else None,
+                "dur_min": dur,
+            }
+    return out
+
+
+app = FastAPI(title="Ascent WHOOP API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"ok": True}
+
+
+@app.get("/api/snapshot")
+async def snapshot(key: str = Query(default="")):
+    if API_KEY and key != API_KEY:
+        raise HTTPException(401, "bad key")
+    try:
+        data = await build_snapshot()
+    except HTTPException:
+        raise
+    except Exception as e:
+        log.exception("snapshot failed")
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
+    return data
