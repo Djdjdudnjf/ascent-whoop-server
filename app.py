@@ -11,6 +11,7 @@ Endpoints:
 """
 import os
 import time
+import asyncio
 import logging
 from datetime import datetime, timezone
 
@@ -283,6 +284,31 @@ async def home(key: str = Query(default="")):
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
+
+
+# ---- keep the free instance warm (self-ping) -------------------------------
+# Render spins a free web service down after ~15 min without inbound traffic.
+# Pinging our own public URL every 10 min keeps it awake, so the first open
+# never waits for a cold start. Render sets RENDER_EXTERNAL_URL automatically.
+_SELF_URL = os.environ.get(
+    "RENDER_EXTERNAL_URL", "https://ascent-whoop-api.onrender.com"
+).rstrip("/")
+
+
+async def _keep_warm():
+    await asyncio.sleep(30)
+    while True:
+        try:
+            async with httpx.AsyncClient(timeout=20) as c:
+                await c.get(f"{_SELF_URL}/healthz")
+        except Exception as e:  # pragma: no cover
+            log.warning("keep-warm ping failed: %s", e)
+        await asyncio.sleep(600)  # 10 min, under Render's ~15-min idle cutoff
+
+
+@app.on_event("startup")
+async def _startup():
+    asyncio.create_task(_keep_warm())
 
 
 @app.get("/api/snapshot")
