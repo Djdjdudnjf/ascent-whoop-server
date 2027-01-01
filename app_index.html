@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ascent (صعود) is Omar's personal Arabic-first health app built on his live WHOOP data. It replaces opening WHOOP: a plain-Arabic daily coach decision (train or rest and exactly how much), a sleep-time countdown (when to sleep tonight to wake 100%), a tomorrow-recovery forecast, an Ascent score with a daily streak, an early-warning that merges HRV, resting heart rate and skin temperature, tap-to-learn on every metric, an activities list synced from WHOOP plus manual add, 14-day personal trends, a live right-now panel, and a one-tap Arabic/English language toggle. Gold on ink, portrait phone layout, right-to-left.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#070A12; --ink2:#0B0F1C; --surface:#10172A; --surface2:#161F38;
@@ -16,9 +16,11 @@
     --green:#4ADE80; --amber:#F0B94C; --red:#F2655F;
     --blue:#5BA7FF; --violet:#9A86F5;
     --text:#EEF1F8; --muted:#9099AF; --muted2:#626B85;
-    --r:18px; --r-sm:12px;
-    --ar:"Noto Kufi Arabic","Inter",system-ui,sans-serif;
+    --r:20px; --r-sm:14px;
+    --ar:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
     --lat:"Inter",system-ui,sans-serif;
+    --disp:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+    --head:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -30,15 +32,20 @@
   }
   html[lang="en"] body{font-family:var(--lat)}
   .num{font-family:var(--lat);font-variant-numeric:tabular-nums}
+  /* ---- premium WHOOP × Apple refinements ---- */
+  .brand b{font-weight:700;letter-spacing:2.5px;font-size:15px;color:var(--text)}
+  html[lang="ar"] .brand b{letter-spacing:.5px;font-size:18px}
+  .verdict{font-weight:700;letter-spacing:-.3px}
   .app{width:100%; max-width:440px; min-height:100vh; position:relative;
-    background:linear-gradient(180deg,#090D18 0%, #070A12 60%);
+    background:linear-gradient(180deg,#0A0E18 0%, #07090F 55%);
     padding:0 20px calc(96px + env(safe-area-inset-bottom)); overflow-x:hidden;}
   .statusbar{display:flex;align-items:center;justify-content:space-between;
     padding:calc(14px + env(safe-area-inset-top)) 2px 10px;font-size:13px;color:var(--muted)}
   .brand{display:flex;align-items:center;gap:9px}
-  .brand .glyph{width:27px;height:27px;border-radius:8px;
+  .brand .glyph{width:28px;height:28px;border-radius:50%;
     background:linear-gradient(145deg,var(--gold),var(--gold-deep));
-    display:grid;place-items:center;color:#2A1C00;font-weight:800;font-size:16px}
+    display:grid;place-items:center;color:#2A1C00;font-weight:800;font-size:16px;
+    box-shadow:0 0 0 1px rgba(243,201,105,.55), inset 0 0 0 2px rgba(42,28,0,.22)}
   .brand b{color:var(--text);font-weight:700;font-size:16px;letter-spacing:.3px}
   .rgrp{display:flex;align-items:center;gap:9px}
   .clock{font-variant-numeric:tabular-nums;font-weight:500;color:var(--text);font-family:var(--lat)}
@@ -70,9 +77,10 @@
   .dot-sync{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-inline-end:5px;vertical-align:1px;animation:pulse 1.6s infinite}
 
   /* HERO — today's decision */
-  .hero{position:relative;margin-top:8px;border-radius:24px;padding:22px 20px 18px;
-    background:linear-gradient(160deg, rgba(243,201,105,.17), rgba(243,201,105,.03) 48%, rgba(22,31,56,.5));
-    border:1px solid rgba(243,201,105,.22);overflow:hidden}
+  .hero{position:relative;margin-top:10px;border-radius:26px;padding:26px 22px 22px;
+    background:linear-gradient(165deg, rgba(243,201,105,.11), rgba(16,23,42,.55) 44%, rgba(9,13,24,.72));
+    border:1px solid rgba(243,201,105,.15);overflow:hidden;
+    box-shadow:0 26px 60px -34px rgba(0,0,0,.85)}
   .hero .peaks{position:absolute;left:0;right:0;bottom:0;height:72px;opacity:.5;pointer-events:none}
   .hero .peaks svg{width:100%;height:100%;display:block}
   .hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1}
@@ -83,7 +91,7 @@
   .ring svg{display:block;transform:rotate(-90deg)}
   .ring .rc{transition:stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)}
   .ring .val{position:absolute;text-align:center;line-height:1}
-  .ring .val .n{font-size:29px;font-weight:800;font-family:var(--lat);font-variant-numeric:tabular-nums}
+  .ring .val .n{font-size:33px;font-weight:700;font-family:var(--lat);font-variant-numeric:tabular-nums;letter-spacing:-1px}
   .ring .val .u{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
   .sub{position:relative;z-index:1;margin:14px 0 0;font-size:14px;line-height:1.75;color:#D7DCEA}
   .sub b{color:var(--text);font-weight:700}
@@ -94,10 +102,11 @@
   .act .an{font-size:11px;color:var(--muted);font-weight:500}
   .act .av{font-size:13px;font-weight:700;margin-top:2px}
 
-  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
-  .sec-h h2{font-size:12px;font-weight:700;color:var(--muted);margin:0;letter-spacing:.6px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:32px 2px 13px}
+  .sec-h h2{font-size:15px;font-weight:600;color:var(--text);margin:0;letter-spacing:-.2px}
   .sec-h .note{font-size:11.5px;color:var(--muted2)}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+    box-shadow:0 10px 30px -22px rgba(0,0,0,.75)}
   .tap{cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
   .tap:hover,.tap:focus-visible{border-color:var(--line2);background:var(--surface2);outline:none}
   .tap:active{transform:scale(.99)}
@@ -239,6 +248,17 @@
     font-size:12.5px;font-weight:600;padding:11px 4px;border-radius:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
   .typegrid button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
   .typegrid button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+  .catlist{max-height:238px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:5px;
+    border:1px solid var(--line);border-radius:14px;padding:6px;background:var(--ink2)}
+  .catrow{display:flex;align-items:center;gap:11px;width:100%;text-align:start;border:1px solid transparent;
+    background:transparent;color:var(--text);font-family:inherit;font-size:14px;font-weight:500;
+    padding:9px 11px;border-radius:11px;cursor:pointer;transition:.12s}
+  .catrow:hover{background:var(--surface2)}
+  .catrow[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+  .catrow .cw{width:30px;height:30px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;flex:0 0 auto}
+  .catrow .cw svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:1.8}
+  .catrow[aria-pressed="true"] .cw{background:rgba(243,201,105,.2)}
+  .catrow.custom{color:var(--gold);font-weight:600}
 
   /* detail + trends */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -558,6 +578,7 @@
     src_whoop:{ar:'ووب',en:'WHOOP'}, src_me:{ar:'يدوي',en:'Manual'},
     min:{ar:'د',en:'min'}, kcal:{ar:'سعرة',en:'kcal'}, avg:{ar:'نبض',en:'avg'},
     add_title:{ar:'أضف نشاط',en:'Add activity'}, add_en:{ar:'يُحفظ في صعود',en:'Saved in Ascent'},
+    cat_search:{ar:'دوّر على نشاط…',en:'Search activities…'}, cat_add:{ar:'أضف',en:'Add'},
     f_type:{ar:'نوع النشاط',en:'Type'}, f_dur:{ar:'المدة (دقيقة)',en:'Duration (min)'},
     f_intensity:{ar:'الشدة',en:'Intensity'}, f_cal:{ar:'سعرات (اختياري)',en:'Calories (optional)'},
     save:{ar:'حفظ النشاط',en:'Save activity'},
@@ -801,8 +822,34 @@
     steps:'<path d="M6 4v9a3 3 0 0 0 6 0V9"/><path d="M18 20v-9a3 3 0 0 0-6 0v2"/>',
     walk:'<circle cx="12" cy="4" r="2"/><path d="M10 22l2-7 2 7M12 9l-3 2M12 9l3 2"/>',
     bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-7h5l-3 7"/>',
-    iron:'<path d="M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"/>'
+    iron:'<path d="M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"/>',
+    run:'<circle cx="13" cy="4" r="2"/><path d="M4 16l4 1 2-4 2 2 2-5 3 3"/>',
+    swim:'<circle cx="8" cy="7" r="2"/><path d="M6 12l4-2 3 2M2 17c2 1 3 1 5 0s3-1 5 0 3 1 5 0 3-1 5 0"/>',
+    ball:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+    yoga:'<circle cx="12" cy="4" r="2"/><path d="M12 7v6M12 13l-5 5M12 13l5 5M7 10h10"/>',
+    snow:'<path d="M12 2v20M3.5 7 20.5 17M20.5 7 3.5 17"/>',
+    row:'<path d="M3 12h18M7 9l-4 3 4 3M16 7v10"/>',
+    jump:'<circle cx="12" cy="4" r="2"/><path d="M6 20c0-6 3-9 6-9s6 3 6 9M9 12l-3-2M15 12l3-2"/>'
   };
+  var ACTCAT=[
+    ['جري','Running','run'],['هرولة','Jogging','run'],['جري سريع','Sprints','run'],['جري تريل','Trail run','run'],
+    ['مشي','Walking','walk'],['مشي سريع','Power walk','walk'],['هايكنج','Hiking','walk'],['مشي مع الكلب','Walking the dog','walk'],
+    ['نط حبل','Jump rope','jump'],['درج','Stair climb','stairs'],['ستيرماستر','Stairmaster','stairs'],['إليبتيكال','Elliptical','heart'],
+    ['كارديو','Cardio','heart'],['هيت HIIT','HIIT','heart'],
+    ['دراجة','Cycling','bike'],['دراجة ثابتة','Spin / indoor bike','bike'],['دراجة جبلية','Mountain biking','bike'],
+    ['حديد / أثقال','Weightlifting','iron'],['كروس فت','CrossFit','iron'],['تمارين وظيفية','Functional','iron'],['سترونج مان','Strongman','iron'],
+    ['دفع عربية','Pushing a car','iron'],['عتالة / حمل','Manual labor','iron'],['كاليسثنكس','Calisthenics','iron'],['بودي بلدنق','Bodybuilding','iron'],
+    ['ملاكمة','Boxing','heart'],['كيك بوكسنج','Kickboxing','heart'],['MMA','MMA','heart'],['فنون قتالية','Martial arts','heart'],
+    ['مصارعة','Wrestling','heart'],['جوجيتسو','Jiu-jitsu','heart'],['كاراتيه','Karate','heart'],['تايكوندو','Taekwondo','heart'],
+    ['سباحة','Swimming','swim'],['تجديف','Rowing','row'],['كاياك','Kayaking','row'],['سيرف','Surfing','swim'],['بادل بورد','Paddleboard','swim'],['غطس','Diving','swim'],
+    ['كرة قدم','Soccer','ball'],['سلة','Basketball','ball'],['طائرة','Volleyball','ball'],['تنس','Tennis','ball'],['بادل','Padel','ball'],['اسكواش','Squash','ball'],
+    ['ريشة','Badminton','ball'],['تنس طاولة','Table tennis','ball'],['جولف','Golf','ball'],['كرة يد','Handball','ball'],['كريكِت','Cricket','ball'],
+    ['يوقا','Yoga','yoga'],['بيلاتس','Pilates','yoga'],['إطالة','Stretching','yoga'],['حركة ومرونة','Mobility','yoga'],['تأمل','Meditation','yoga'],['تنفّس','Breathwork','yoga'],
+    ['تزلج','Skiing','snow'],['سنوبورد','Snowboard','snow'],['تزلج ألواح','Skateboarding','snow'],['تزلج جليد','Ice skating','snow'],
+    ['تسلق','Climbing','iron'],['تسلق صخور','Bouldering','iron'],['خيل','Horseback riding','target'],['رقص','Dancing','heart'],['زومبا','Zumba','heart'],
+    ['أعمال المنزل','House work','target'],['بستنة','Gardening','target'],['طبخ','Cooking','target'],['لعب مع الأطفال','Playing with kids','target'],
+    ['تسوّق','Shopping','walk'],['ساونا','Sauna','target'],['حمام بارد','Ice bath','target'],['تنقّل','Commuting','walk']
+  ];
   function trainMoves(){
     var z=recZone();
     if(z==='low')return [
@@ -964,7 +1011,7 @@
     WORKOUTS.forEach(function(w){
       rows.push({src:'whoop',name:w.sport||yn('تمرين','Workout'),dur:w.dur_min,cal:w.cal,strain:w.strain,when:w.start});
     });
-    manualActs().forEach(function(a){rows.push({src:'me',id:a.id,name:a.name,dur:a.dur,cal:a.cal,intensity:a.intensity,when:a.when});});
+    manualActs().forEach(function(a){rows.push({src:'me',id:a.id,name:a.name,icon:a.icon,dur:a.dur,cal:a.cal,intensity:a.intensity,when:a.when});});
     if(!rows.length){box.innerHTML='<div class="aempty">'+t('act_empty')+'</div>';return;}
     rows.forEach(function(r){
       var d=document.createElement('div');d.className='arow';
@@ -974,7 +1021,8 @@
       if(r.src==='whoop'&&r.strain!=null)meta.push('S '+Number(r.strain).toFixed(1));
       var srcTag='<span class="src '+(r.src==='whoop'?'whoop':'me')+'">'+(r.src==='whoop'?t('src_whoop'):t('src_me'))+'</span>';
       var del=r.src==='me'?'<button class="del" data-del="'+r.id+'" aria-label="x">&times;</button>':'';
-      d.innerHTML='<div class="aw"><svg viewBox="0 0 24 24">'+sportIcon(r.name)+'</svg></div>'+
+      var ic=(r.icon&&MI[r.icon])?MI[r.icon]:sportIcon(r.name);
+      d.innerHTML='<div class="aw"><svg viewBox="0 0 24 24">'+ic+'</svg></div>'+
         '<div class="ax"><div class="axn">'+esc(r.name)+srcTag+'</div><div class="axd">'+meta.join(' · ')+'</div></div>'+del;
       box.appendChild(d);
     });
@@ -983,26 +1031,40 @@
   function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return c==='<'?'&lt;':c==='>'?'&gt;':'&amp;';});}
 
   function addActSheet(){
-    var types=[['walk',yn('مشي','Walk'),MI.walk],['run',yn('ركض','Run'),MI.heart],['bike',yn('دراجة','Bike'),MI.bike],
-      ['iron',yn('حديد','Weights'),MI.iron],['stairs',yn('درج','Stairs'),MI.stairs],['other',yn('ثاني','Other'),MI.target]];
     var ints=[['easy',t('int_easy')],['mod',t('int_mod')],['hard',t('int_hard')]];
     var h='<div class="shd"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">+</div><div><h2>'+t('add_title')+'</h2><div class="en">'+t('add_en')+'</div></div></div>'+
-      '<div class="field"><label>'+t('f_type')+'</label><div class="typegrid" id="typeGrid">'+
-        types.map(function(x,i){return '<button data-ty="'+x[0]+'" data-nm="'+x[1]+'" aria-pressed="'+(i===0?'true':'false')+'"><svg viewBox="0 0 24 24">'+x[2]+'</svg>'+x[1]+'</button>';}).join('')+'</div></div>'+
+      '<div class="field"><label>'+t('f_type')+'</label>'+
+        '<input type="text" id="catSearch" placeholder="'+t('cat_search')+'" autocomplete="off">'+
+        '<div class="catlist" id="catList"></div></div>'+
       '<div class="field"><label>'+t('f_dur')+'</label><input type="number" inputmode="numeric" id="fDur" placeholder="30"></div>'+
       '<div class="field"><label>'+t('f_intensity')+'</label><select id="fInt">'+ints.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+'</select></div>'+
       '<div class="field"><label>'+t('f_cal')+'</label><input type="number" inputmode="numeric" id="fCal" placeholder="—"></div>'+
       '<button class="startbtn" id="saveAct">'+t('save')+'</button>';
     openSheet(h);
-    var chosen={ty:'walk',nm:yn('مشي','Walk')};
-    document.querySelectorAll('#typeGrid button').forEach(function(b){b.addEventListener('click',function(){
-      document.querySelectorAll('#typeGrid button').forEach(function(x){x.setAttribute('aria-pressed','false');});
-      b.setAttribute('aria-pressed','true');chosen={ty:b.dataset.ty,nm:b.dataset.nm};});});
+    var chosen={nm:yn(ACTCAT[0][0],ACTCAT[0][1]),ic:ACTCAT[0][2]};
+    var searchEl=el('catSearch'),listEl=el('catList');
+    function drawCat(q){
+      q=(q||'').trim();var ql=q.toLowerCase();
+      var items=ACTCAT.filter(function(a){return !q||a[0].indexOf(q)>=0||a[1].toLowerCase().indexOf(ql)>=0;});
+      var html='';
+      if(q&&!items.length){html+='<button class="catrow custom" data-custom="1"><span class="cw"><svg viewBox="0 0 24 24">'+MI.target+'</svg></span>'+t('cat_add')+' «'+esc(q)+'»</button>';}
+      items.slice(0,80).forEach(function(a){var nm=yn(a[0],a[1]);
+        html+='<button class="catrow" data-nm="'+esc(nm)+'" data-ic="'+a[2]+'" aria-pressed="'+(nm===chosen.nm?'true':'false')+'"><span class="cw"><svg viewBox="0 0 24 24">'+MI[a[2]]+'</svg></span>'+nm+'</button>';});
+      listEl.innerHTML=html;
+      listEl.querySelectorAll('.catrow').forEach(function(b){b.addEventListener('click',function(){
+        if(b.getAttribute('data-custom')){chosen={nm:searchEl.value.trim(),ic:'target'};}
+        else chosen={nm:b.getAttribute('data-nm'),ic:b.getAttribute('data-ic')};
+        listEl.querySelectorAll('.catrow').forEach(function(x){x.setAttribute('aria-pressed','false');});
+        b.setAttribute('aria-pressed','true');});});
+    }
+    drawCat('');
+    searchEl.addEventListener('input',function(){drawCat(searchEl.value);});
     el('saveAct').addEventListener('click',function(){
       var dur=parseInt(el('fDur').value,10); if(!dur||dur<=0)dur=null;
       var cal=parseInt(el('fCal').value,10); if(!cal||cal<=0)cal=null;
       var intv=el('fInt').value, intName={easy:t('int_easy'),mod:t('int_mod'),hard:t('int_hard')}[intv];
-      saveManual({id:'m'+Date.now(),name:chosen.nm,dur:dur,cal:cal,intensity:intName,when:new Date().toISOString()});
+      var nm=(chosen.nm||searchEl.value.trim()||yn('نشاط','Activity'));
+      saveManual({id:'m'+Date.now(),name:nm,icon:chosen.ic||'target',dur:dur,cal:cal,intensity:intName,when:new Date().toISOString()});
       closeSheet();renderActs();
     });
   }
