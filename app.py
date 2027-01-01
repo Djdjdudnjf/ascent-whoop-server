@@ -222,26 +222,33 @@ async def build_snapshot():
                 "steps": _num(latest_cycle.get("step_count") or s.get("step_count")),
             }
 
-        wk = await wget(c, "/activity/workout", token, {"limit": 3})
-        latest_wk = _latest((wk or {}).get("records", []))
-        if latest_wk:
-            s = latest_wk.get("score") or {}
+        wk = await wget(c, "/activity/workout", token, {"limit": 10})
+        wk_recs = [x for x in (wk or {}).get("records", []) if x]
+
+        def _map_wk(w):
+            s = (w or {}).get("score") or {}
             kj = s.get("kilojoule")
             dur = None
             try:
-                st = datetime.fromisoformat(latest_wk["start"].replace("Z", "+00:00"))
-                en = datetime.fromisoformat(latest_wk["end"].replace("Z", "+00:00"))
+                st = datetime.fromisoformat(w["start"].replace("Z", "+00:00"))
+                en = datetime.fromisoformat(w["end"].replace("Z", "+00:00"))
                 dur = round((en - st).total_seconds() / 60)
             except Exception:
                 pass
-            out["workout"] = {
-                "sport": latest_wk.get("sport_name"),
+            return {
+                "sport": w.get("sport_name"),
                 "strain": _num(s.get("strain"), 1),
                 "avg_hr": _num(s.get("average_heart_rate")),
                 "max_hr": _num(s.get("max_heart_rate")),
                 "cal": round(float(kj) / 4.184) if kj is not None else None,
                 "dur_min": dur,
+                "start": w.get("start"),
             }
+
+        wk_sorted = sorted(wk_recs, key=lambda x: x.get("start") or "", reverse=True)
+        if wk_sorted:
+            out["workout"] = _map_wk(wk_sorted[0])          # latest (back-compat)
+            out["workouts"] = [_map_wk(x) for x in wk_sorted[:8]]  # recent list
     return out
 
 
