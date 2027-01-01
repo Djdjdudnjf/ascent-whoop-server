@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import httpx
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("ascent")
@@ -251,6 +251,33 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+
+# ---- serve the Ascent app itself (same origin as the API) ------------------
+_APP_HTML = ""
+try:
+    with open(os.path.join(os.path.dirname(__file__), "app_index.html"),
+              "r", encoding="utf-8") as _f:
+        _APP_HTML = _f.read()
+except Exception as e:  # pragma: no cover
+    log.warning("app_index.html not loaded: %s", e)
+
+
+@app.get("/", response_class=HTMLResponse)
+async def home(key: str = Query(default="")):
+    # Gate the app behind the key so only the owner's bookmarked URL opens it.
+    # The key lives only in that URL, never in the code or the served HTML.
+    if API_KEY and key != API_KEY:
+        return HTMLResponse(
+            "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<title>Ascent</title><body style='margin:0;background:#0b1020;color:#9fb0d0;"
+            "font:16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;height:100vh'>"
+            "<div style='text-align:center;padding:24px'>\u2191<br>Open Ascent from your saved link.</div>",
+            status_code=401,
+        )
+    if not _APP_HTML:
+        return HTMLResponse("<h1>Ascent</h1><p>App not loaded.</p>", status_code=200)
+    return HTMLResponse(_APP_HTML)
 
 
 @app.get("/healthz")

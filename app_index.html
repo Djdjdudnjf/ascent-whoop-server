@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ascent — your body, understood</title>
+<meta name="claude:search" content="Ascent is a premium dark fitness app, a personal smarter version of WHOOP, WHOOP meets Apple. It shows Recovery, Sleep, Strain and HRV, plus a live Right-now panel measured in real time — live heart rate, day strain, steps, calories and a stress monitor. Every metric is tappable to explain what it is and how it is calculated. A coach reads your recovery and tells you whether to push or ease off today and exactly how much to add — stairs, cardio, steps. Includes device connect and pairing, a live workout session with a ticking timer, 14-day trends charts, a habit journal, and a welcome onboarding. Portrait phone layout, gold on ink.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#080B14; --ink2:#0C1120; --surface:#111829; --surface2:#17203A;
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+    --gold:#F3C969; --gold-deep:#D9A441; --gold-soft:rgba(243,201,105,.14);
+    --green:#4ADE80; --amber:#F0B94C; --red:#F2655F;
+    --blue:#5BA7FF; --violet:#9A86F5;
+    --text:#EEF1F8; --muted:#9099AF; --muted2:#616A84;
+    --r:18px; --r-sm:12px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    background:
+      radial-gradient(130% 70% at 50% -8%, rgba(243,201,105,.11), transparent 55%),
+      var(--ink);
+    color:var(--text); min-height:100vh;
+    display:flex; justify-content:center;
+    font-feature-settings:"tnum" 1,"cv05" 1; -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    width:100%; max-width:440px; min-height:100vh; position:relative;
+    background:linear-gradient(180deg,#0A0E1A 0%, #080B14 60%);
+    padding:0 20px calc(104px + env(safe-area-inset-bottom)); overflow-x:hidden;
+  }
+  .statusbar{display:flex;align-items:center;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 2px 10px;font-size:13px;color:var(--muted)}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand .glyph{width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(145deg,var(--gold),var(--gold-deep));
+    display:grid;place-items:center;color:#2A1C00;font-weight:800;font-size:15px}
+  .brand b{color:var(--text);font-weight:700;font-size:15px;letter-spacing:.4px}
+  .clock{font-variant-numeric:tabular-nums;font-weight:500;color:var(--text)}
+  .rgrp{display:flex;align-items:center;gap:10px}
+  .rfb{-webkit-appearance:none;appearance:none;border:1px solid rgba(243,201,105,.28);
+    background:rgba(243,201,105,.10);color:var(--gold);width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .1s}
+  .rfb:active{transform:scale(.9)}
+  .rfb svg{width:16px;height:16px;display:block}
+  .rfb.spin svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ptr{position:absolute;top:0;left:0;right:0;display:grid;place-items:center;
+    height:0;overflow:hidden;color:var(--gold);pointer-events:none;z-index:5}
+  .ptr svg{width:22px;height:22px;opacity:.9}
+  .ptr.spin svg{animation:spin .8s linear infinite}
+
+  .hero{position:relative;margin-top:6px;border-radius:24px;padding:22px 20px 20px;
+    background:linear-gradient(160deg, rgba(243,201,105,.16), rgba(243,201,105,.03) 48%, rgba(23,32,58,.5));
+    border:1px solid rgba(243,201,105,.22);overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background:
+    radial-gradient(90% 60% at 12% -10%, rgba(243,201,105,.28), transparent 60%);pointer-events:none}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1}
+  .greet{font-size:14px;color:var(--gold);font-weight:500;margin:0 0 7px}
+  .verdict{font-size:26px;line-height:1.3;font-weight:800;margin:0;letter-spacing:-.4px}
+  .verdict .hl{color:var(--gold)}
+  .hero .ring-wrap{flex:0 0 auto}
+  .sub{position:relative;z-index:1;margin:15px 0 0;font-size:14.5px;line-height:1.7;color:#D7DCEA}
+  .sub b{color:var(--text);font-weight:600}
+
+  .ring{position:relative;display:grid;place-items:center}
+  .ring svg{display:block;transform:rotate(-90deg)}
+  .ring .rc{transition:stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)}
+  .ring .val{position:absolute;text-align:center;line-height:1}
+  .ring .val .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .ring .val .u{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
+
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:30px 2px 13px}
+  .sec-h h2{font-size:12px;font-weight:600;color:var(--muted);margin:0;letter-spacing:1.4px;text-transform:uppercase}
+  .sec-h .note{font-size:12px;color:var(--muted2)}
+
+  .trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+  .metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:15px 11px 14px;text-align:center;cursor:pointer;position:relative;
+    transition:border-color .18s, transform .12s, background .18s}
+  .metric:hover,.metric:focus-visible{border-color:var(--line2);background:var(--surface2);outline:none}
+  .metric:active{transform:scale(.975)}
+  .metric .lbl{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:10px}
+  .metric .big{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .metric .big small{font-size:13px;font-weight:600;color:var(--muted)}
+  .metric .tag{font-size:11px;margin-top:8px;font-weight:600;padding:2px 9px;border-radius:999px;display:inline-block}
+  .metric .ask{position:absolute;top:9px;right:9px;width:17px;height:17px;border-radius:50%;
+    border:1px solid var(--line2);color:var(--muted2);font-size:11px;display:grid;place-items:center;font-weight:700}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .plan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:10px}
+  .plan-head .pill{font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;flex:0 0 auto}
+  .plan-title{font-size:19px;font-weight:700;margin:0}
+  .plan-why{font-size:13.5px;color:var(--muted);margin:7px 0 16px;line-height:1.6}
+  .moves{display:flex;flex-direction:column;gap:9px}
+  .move{display:flex;align-items:center;gap:13px;padding:12px 13px;background:var(--ink2);
+    border:1px solid var(--line);border-radius:var(--r-sm)}
+  .move .mi{width:38px;height:38px;border-radius:11px;background:var(--gold-soft);
+    display:grid;place-items:center;flex:0 0 auto}
+  .move .mi svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.9}
+  .move .mt{flex:1;min-width:0}
+  .move .mt .mn{font-size:15px;font-weight:600}
+  .move .mt .md{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .move .delta{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .move .delta.up{color:var(--green)} .move .delta.down{color:var(--amber)} .move .delta.flat{color:var(--muted2)}
+
+  .climb{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .climb .ch{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .climb .ch span{font-size:12.5px;color:var(--muted)}
+  .climb .ch b{font-size:13px;color:var(--green);font-weight:600}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:76px}
+  .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .bars .b .fill{width:100%;border-radius:6px 6px 3px 3px;background:var(--surface2);
+    align-self:stretch;transition:height 1s cubic-bezier(.2,.7,.2,1)}
+  .bars .b.now .fill{background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+  .bars .b .dl{font-size:10.5px;color:var(--muted2)}
+  .bars .b.now .dl{color:var(--gold);font-weight:600}
+
+  .session .wtypes{display:flex;gap:7px;margin-bottom:17px}
+  .session .wtypes button{flex:1;border:1px solid var(--line);background:var(--ink2);color:var(--muted);
+    font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;border-radius:11px;cursor:pointer;transition:.15s}
+  .session .wtypes button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+  .session .timer{display:flex;align-items:center;gap:11px}
+  .session .timer .tv{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .session .timer .tl{font-size:13px;color:var(--muted);margin-left:auto}
+  .session .live{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 auto;animation:pulse 1.6s infinite}
+  .splits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+  .split{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .split .sl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;font-weight:500}
+  .split .sl i{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+  .split .sv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:7px}
+  .session .verdict2{margin-top:16px;padding-top:15px;border-top:1px solid var(--line);
+    font-size:13.5px;line-height:1.7;color:#CDD3E2}
+  .session .verdict2 b{color:var(--gold);font-weight:700}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .insight{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:15px 16px;cursor:pointer;transition:border-color .18s,background .18s;position:relative}
+  .insight:hover,.insight:focus-visible{border-color:var(--line2);background:var(--surface2);outline:none}
+  .insight + .insight{margin-top:11px}
+  .insight .ih{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .insight .ih .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+  .insight .ih h3{font-size:14.5px;font-weight:600;margin:0}
+  .insight .ih .merge{margin-left:auto;font-size:10.5px;color:var(--gold);border:1px solid rgba(243,201,105,.3);
+    padding:2px 8px;border-radius:999px;font-weight:600;flex:0 0 auto}
+  .insight p{margin:0;font-size:13.5px;line-height:1.65;color:#CDD3E2}
+  .insight p b{color:var(--text);font-weight:600}
+  .cmp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:4px}
+  .cmp .c{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 8px;text-align:center}
+  .cmp .c .cl{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .cmp .c .cv{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .cmp .c .cd{font-size:11px;font-weight:600;margin-top:3px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+  .sim{display:flex;align-items:center;gap:9px;margin:26px 2px 0;padding:13px 14px;
+    background:var(--ink2);border:1px dashed var(--line2);border-radius:var(--r-sm)}
+  .sim .sl{font-size:12px;color:var(--muted);flex:0 0 auto}
+  .sim .seg{display:flex;gap:5px;margin-left:auto;background:#0A0E1A;border-radius:999px;padding:4px}
+  .sim .seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;
+    font-size:12px;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+  .sim .seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text)}
+
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:center;
+    pointer-events:none;padding-bottom:env(safe-area-inset-bottom)}
+  .nav-in{pointer-events:auto;width:100%;max-width:440px;display:flex;
+    background:rgba(10,14,26,.86);backdrop-filter:blur(18px);
+    border-top:1px solid var(--line);padding:9px 20px 11px}
+  .nav button{flex:1;border:0;background:transparent;color:var(--muted2);font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:11px;font-weight:500}
+  .nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .nav button[aria-current="true"]{color:var(--gold)}
+
+  .scrim{position:fixed;inset:0;z-index:50;background:rgba(4,6,12,.6);opacity:0;
+    pointer-events:none;transition:opacity .25s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;margin:0 auto;width:100%;max-width:440px;
+    background:var(--ink2);border:1px solid var(--line);border-bottom:0;
+    border-radius:26px 26px 0 0;transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+    max-height:90vh;display:flex;flex-direction:column}
+  .sheet.open{transform:translateY(0)}
+  .sheet .handle{width:40px;height:4px;border-radius:999px;background:var(--line2);margin:11px auto 0;flex:0 0 auto}
+  .sheet .sc{overflow-y:auto;padding:14px 22px calc(26px + env(safe-area-inset-bottom))}
+  .sheet .shd{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+  .sheet .shd .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;font-weight:700;font-size:17px}
+  .sheet .shd h2{font-size:20px;font-weight:700;margin:0;letter-spacing:-.2px}
+  .sheet .shd .en{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .block{margin-bottom:17px}
+  .block .bl{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+  .block p{margin:0;font-size:15px;line-height:1.75;color:#DADFEC}
+  .block p b{color:var(--text);font-weight:600}
+  .yours{background:var(--gold-soft);border:1px solid rgba(243,201,105,.26);border-radius:14px;padding:14px 15px;margin-bottom:17px}
+  .yours .bl{color:var(--gold)}
+  .yours p{color:#F1E4C4}
+  .zones{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .zones .z{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+  .zones .z i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+
+  .chat{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px}
+  .bub{max-width:85%;padding:12px 15px;border-radius:17px;font-size:14.5px;line-height:1.6}
+  .bub.coach{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);
+    border-bottom-left-radius:5px;color:#E4E8F2}
+  .bub.coach b{color:var(--gold);font-weight:600}
+  .bub.me{align-self:flex-end;background:linear-gradient(145deg,var(--gold),var(--gold-deep));
+    color:#2A1C00;font-weight:600;border-bottom-right-radius:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips button{border:1px solid var(--line2);background:var(--ink2);color:var(--text);
+    font-family:inherit;font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;cursor:pointer;transition:.15s}
+  .chips button:hover{border-color:var(--gold);color:var(--gold)}
+  .disc{font-size:11.5px;color:var(--muted2);text-align:center;margin:20px 2px 4px;line-height:1.6}
+
+  /* device / connect */
+  .device{display:flex;align-items:center;gap:11px;width:100%;margin-top:6px;padding:11px 13px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;font-family:inherit;transition:.15s}
+  .device:hover,.device:focus-visible{border-color:var(--line2);outline:none}
+  .device .dw{width:30px;height:30px;border-radius:9px;background:var(--gold-soft);display:grid;place-items:center;flex:0 0 auto}
+  .device .dw svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:1.8}
+  .device .dtxt{flex:1;min-width:0;text-align:left}
+  .device .dtxt b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
+  .device .dtxt span{font-size:11.5px;color:var(--green)}
+  .device .dgo{font-size:12px;color:var(--muted);font-weight:500;flex:0 0 auto}
+  .dot-sync{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;vertical-align:1px;animation:pulse 1.6s infinite}
+  .pair{display:flex;align-items:center;gap:13px;width:100%;padding:14px;margin-bottom:10px;cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;font-family:inherit;transition:.15s}
+  .pair:hover,.pair:focus-visible{border-color:var(--gold);outline:none}
+  .pair .pw{width:40px;height:40px;border-radius:11px;background:var(--ink2);display:grid;place-items:center;flex:0 0 auto}
+  .pair .pw svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:1.7}
+  .pair .pt{flex:1;text-align:left}
+  .pair .pt b{display:block;font-size:14.5px;font-weight:600}
+  .pair .pt span{font-size:12px;color:var(--muted)}
+  .pair .pc{font-size:19px;color:var(--muted2)}
+  .pairbar{height:6px;border-radius:999px;background:var(--ink2);overflow:hidden;margin:18px 0 8px}
+  .pairbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold-deep));transition:width .4s linear}
+  .pairmsg{text-align:center;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .pairmsg b{color:var(--text)}
+  .devcur{display:flex;align-items:center;gap:13px;padding:15px;background:var(--gold-soft);
+    border:1px solid rgba(243,201,105,.26);border-radius:16px;margin-bottom:20px}
+  .devcur .dc-ic{width:42px;height:42px;border-radius:12px;background:#0A0E1A;display:grid;place-items:center;flex:0 0 auto}
+  .devcur .dc-ic svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.7}
+  .devcur .dc-t{flex:1}
+  .devcur .dc-t b{display:block;font-size:15px;font-weight:600}
+  .devcur .dc-t span{font-size:12.5px;color:#C9BE9E}
+
+  /* live "right now" */
+  .live-sec{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px}
+  .live-hd{display:flex;align-items:center;gap:8px;margin-bottom:15px}
+  .live-hd .ld{width:8px;height:8px;border-radius:50%;background:var(--red);flex:0 0 auto;animation:pulse 1.4s infinite}
+  .live-hd h2{font-size:13px;font-weight:700;margin:0;letter-spacing:.3px}
+  .live-hd .now{margin-left:auto;font-size:10.5px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px}
+  .hr-row{display:flex;align-items:center;gap:16px;cursor:pointer;border-radius:10px;transition:.15s}
+  .hr-row:focus-visible{outline:none;box-shadow:0 0 0 2px var(--line2)}
+  .hr-big{display:flex;align-items:baseline;gap:6px}
+  .hr-big .n{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--red);line-height:1}
+  .hr-big .u{font-size:13px;color:var(--muted)}
+  .hr-zone{font-size:12px;font-weight:600;margin-top:5px;color:var(--green)}
+  .hr-spark{flex:1;height:46px;min-width:0}
+  .live-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  .lcell{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center;cursor:pointer;transition:.15s}
+  .lcell:hover,.lcell:focus-visible{border-color:var(--line2);outline:none}
+  .lcell .ll{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .lcell .lv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stress{margin-top:16px;cursor:pointer}
+  .stress .st-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .stress .st-top b{font-weight:600}
+  .stress .st-bar{height:8px;border-radius:999px;background:var(--ink2);overflow:hidden}
+  .stress .st-fill{height:100%;border-radius:999px;background:var(--green);width:28%;transition:width .6s,background .6s}
+
+  .startbtn{margin-top:16px;width:100%;border:0;border-radius:13px;padding:13px;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:700;color:#2A1C00;
+    background:linear-gradient(145deg,var(--gold),var(--gold-deep));transition:transform .1s}
+  .startbtn:active{transform:scale(.99)}
+
+  /* trends */
+  .trend{padding:13px 0}
+  .trend + .trend{border-top:1px solid var(--line)}
+  .trend .th{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .trend .th span{color:var(--text);font-weight:600;font-size:13.5px}
+  .trend .th b{color:var(--gold);font-weight:600;font-size:12px}
+  .trend svg{width:100%;height:50px;display:block}
+
+  /* journal */
+  .jt{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+  .jchips{display:flex;flex-wrap:wrap;gap:8px}
+  .jchips button{border:1px solid var(--line2);background:var(--ink2);color:var(--muted);font-family:inherit;
+    font-size:13px;font-weight:500;padding:9px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+  .jchips button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+  .jlearn{margin-top:15px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:#CDD3E2;line-height:1.65}
+  .jlearn b{color:var(--gold);font-weight:600}
+
+  /* onboarding */
+  .onb{position:fixed;inset:0;z-index:60;max-width:440px;margin:0 auto;
+    background:radial-gradient(120% 60% at 50% 0%, rgba(243,201,105,.12), transparent 55%), linear-gradient(180deg,#0A0E1A,#060910);
+    display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+  .onb.hidden{display:none}
+  .onb-skip{position:absolute;top:calc(18px + env(safe-area-inset-top));right:22px;z-index:2;
+    background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+  .onb-view{flex:1;overflow:hidden;position:relative}
+  .onb-track{display:flex;height:100%;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .onb-step{min-width:100%;height:100%;padding:0 30px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto}
+  .onb-step h1{font-size:46px;font-weight:800;margin:0;letter-spacing:-1.5px}
+  .onb-step h2{font-size:26px;font-weight:800;margin:0;letter-spacing:-.4px;line-height:1.25}
+  .onb-tag{font-size:17px;color:var(--muted);line-height:1.6;margin:0}
+  .onb-sub{font-size:15px;color:var(--muted);margin:-4px 0 6px;line-height:1.5}
+  .onb-mark{width:74px;height:74px;border-radius:21px;background:linear-gradient(145deg,var(--gold),var(--gold-deep));
+    display:grid;place-items:center;color:#2A1C00;font-size:42px;font-weight:800;margin-bottom:6px}
+  .onb-how{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:17px}
+  .onb-how li{font-size:15.5px;line-height:1.6;color:#D7DCEA}
+  .onb-how li b{color:var(--gold);font-weight:700}
+  .onb-goals{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .goal{display:flex;align-items:center;width:100%;padding:15px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;cursor:pointer;font-family:inherit;transition:.15s;text-align:left}
+  .goal[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft)}
+  .goal b{font-size:15px;font-weight:600;display:block}
+  .goal span{font-size:12.5px;color:var(--muted)}
+  #onbDevices .pair{margin-bottom:10px}
+  .onb-foot{padding:16px 24px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+  .onb-dots{display:flex;gap:7px;justify-content:center}
+  .onb-dots i{width:7px;height:7px;border-radius:999px;background:var(--line2);transition:.25s}
+  .onb-dots i.on{width:22px;background:var(--gold)}
+  .onb-next{margin-top:0}
+
+  @media (prefers-reduced-motion:reduce){
+    .session .live,.live-hd .ld{animation:none}
+    .ring .rc,.bars .b .fill,.sheet,.scrim,.stress .st-fill,.onb-track{transition:none !important}
+    .reveal{opacity:1 !important;transform:none !important}
+  }
+  .reveal{opacity:0;transform:translateY(12px);animation:rv .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .reveal.d1{animation-delay:.05s}.reveal.d2{animation-delay:.14s}.reveal.d3{animation-delay:.24s}
+  @keyframes rv{to{opacity:1;transform:none}}
+  /* WHOOP Live — film yourself with your stats on screen */
+  .cam-open{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:none;background:var(--gold);color:#1a1205;font:inherit;font-size:11px;font-weight:800;padding:6px 12px;border-radius:20px;cursor:pointer;letter-spacing:.4px;box-shadow:0 2px 12px rgba(212,160,60,.3)}
+  .cam-open svg{width:13px;height:13px;display:block}
+  .cam-open:active{transform:scale(.95)}
+  .live-hd .now{margin-left:10px}
+  .cam{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column;overflow:hidden}
+  .cam.on{display:flex}
+  .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  .cam video.mirror{transform:scaleX(-1)}
+  .cam-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+  .cam-ic{width:42px;height:42px;border-radius:50%;border:none;background:rgba(18,18,20,.5);color:#fff;font-size:17px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center}
+  .cam-ic:active{transform:scale(.93)}
+  .cam-time{color:#fff;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;background:rgba(18,18,20,.5);padding:7px 13px;border-radius:20px;display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .25s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .cam-time::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red)}
+  .cam.rec .cam-time{opacity:1}
+  .cam.rec .cam-time::before{animation:pulse 1.2s infinite}
+  .cam-ov{position:absolute;left:0;right:0;bottom:148px;z-index:3;padding:0 18px;pointer-events:none}
+  .cam-mark{display:flex;align-items:center;gap:7px;color:#fff;font-weight:800;letter-spacing:2.5px;font-size:12px;margin-bottom:11px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  .cam-mark i{width:22px;height:22px;border-radius:7px;background:var(--gold);display:grid;place-items:center;color:#1a1205;font-size:13px;font-style:normal;font-weight:800}
+  .cam-row{display:flex;gap:9px}
+  .cam-c{flex:1;background:rgba(10,10,12,.46);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.13);border-radius:17px;padding:11px 13px}
+  .cam-c .v{color:#fff;font-size:25px;font-weight:800;line-height:1;display:flex;align-items:center;gap:6px}
+  .cam-c .v i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .cam-c .k{color:rgba(255,255,255,.72);font-size:9.5px;letter-spacing:1.4px;font-weight:700;margin-top:6px;text-transform:uppercase}
+  .cam-ctrl{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center}
+  .cam-shoot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+  .cam-shoot span{width:58px;height:58px;border-radius:50%;background:var(--red);transition:border-radius .2s,width .2s,height .2s}
+  .cam.rec .cam-shoot span{width:26px;height:26px;border-radius:7px}
+  .cam-note{position:absolute;inset:0;z-index:4;display:none;place-items:center;padding:30px;text-align:center;background:rgba(0,0,0,.82)}
+  .cam-note.on{display:grid}
+  .cam-note div{color:#fff;font-size:15px;line-height:1.65;max-width:300px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ptr" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
+  <div class="statusbar">
+    <div class="brand"><span class="glyph">↑</span><b>ASCENT</b></div>
+    <span class="rgrp">
+      <span class="clock" id="clock">—</span>
+      <button class="rfb" id="refreshBtn" aria-label="Refresh data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    </span>
+  </div>
+  <button class="device" id="deviceBtn" aria-label="Device connection">
+    <span class="dw"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="6" rx="3"/><circle cx="12" cy="12" r="1.6"/></svg></span>
+    <span class="dtxt"><b id="devName">WHOOP 5.0</b><span id="devState"><i class="dot-sync"></i>Connected · synced today</span></span>
+    <span class="dgo">Manage</span>
+  </button>
+
+  <!-- HERO / COACH VERDICT -->
+  <section class="hero reveal d1" id="home">
+    <div class="hero-top">
+      <div style="flex:1;min-width:0">
+        <p class="greet">Good morning, Omar</p>
+        <h1 class="verdict" id="verdict"></h1>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring" id="heroRing" role="button" tabindex="0" aria-label="Recovery, tap to learn" data-learn="recovery">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="41" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle class="rc" id="heroArc" cx="48" cy="48" r="41" fill="none" stroke="var(--green)" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="257.6"/>
+          </svg>
+          <div class="val"><div class="n" id="recNum">—</div><div class="u">RECOVERY</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="sub" id="heroSub"></p>
+  </section>
+
+  <!-- RIGHT NOW (LIVE) -->
+  <div class="live-sec reveal d2" id="live">
+    <div class="live-hd"><span class="ld"></span><h2>Right now</h2><button class="cam-open" id="camBtn" aria-label="Film yourself with your live stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>Record</button><span class="now">Live</span></div>
+    <div class="hr-row" role="button" tabindex="0" data-learn="livehr">
+      <div>
+        <div class="hr-big"><span class="n" id="hrNow">73</span><span class="u">bpm</span></div>
+        <div class="hr-zone" id="hrZone">Resting zone</div>
+      </div>
+      <svg class="hr-spark" id="hrSpark" viewBox="0 0 120 46" preserveAspectRatio="none"><polyline id="hrLine" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""/></svg>
+    </div>
+    <div class="live-grid">
+      <div class="lcell" role="button" tabindex="0" data-learn="daystrain"><div class="ll">Day strain</div><div class="lv" id="dStrain">6.7</div></div>
+      <div class="lcell" role="button" tabindex="0" data-learn="steps"><div class="ll">Steps</div><div class="lv" id="dSteps">9,316</div></div>
+      <div class="lcell" role="button" tabindex="0" data-learn="cals"><div class="ll">Calories</div><div class="lv" id="dCals">1,900</div></div>
+    </div>
+    <div class="stress" role="button" tabindex="0" data-learn="stress">
+      <div class="st-top"><span>Stress monitor</span><b id="stLabel">Low</b></div>
+      <div class="st-bar"><div class="st-fill" id="stFill"></div></div>
+    </div>
+  </div>
+
+  <!-- CORE TRIO -->
+  <div class="sec-h reveal d2"><h2>Today's readings</h2><span class="note">Tap any one to learn it</span></div>
+  <div class="trio reveal d2">
+    <div class="metric" role="button" tabindex="0" data-learn="recovery">
+      <span class="ask">?</span>
+      <div class="lbl">Recovery</div>
+      <div class="big"><span id="mRec">—</span><small>%</small></div>
+      <div class="tag" id="mRecTag"></div>
+    </div>
+    <div class="metric" role="button" tabindex="0" data-learn="sleep">
+      <span class="ask">?</span>
+      <div class="lbl">Sleep</div>
+      <div class="big"><span id="mSleep">—</span><small>%</small></div>
+      <div class="tag" id="mSleepTag"></div>
+    </div>
+    <div class="metric" role="button" tabindex="0" data-learn="strain">
+      <span class="ask">?</span>
+      <div class="lbl">Strain</div>
+      <div class="big" id="mStrain">—</div>
+      <div class="tag" id="mStrainTag"></div>
+    </div>
+  </div>
+
+  <!-- TRAINING PLAN -->
+  <div class="sec-h" id="training"><h2>Training plan</h2><span class="note">Same workout, scaled to you</span></div>
+  <div class="card">
+    <div class="plan-head">
+      <h3 class="plan-title" id="planTitle"></h3>
+      <span class="pill" id="planPill"></span>
+    </div>
+    <p class="plan-why" id="planWhy"></p>
+    <div class="moves" id="moves"></div>
+    <div class="climb">
+      <div class="ch"><span>Cardio — last 7 days (min)</span><b id="climbUp"></b></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <!-- WORKOUT SESSION -->
+  <div class="sec-h"><h2>Workout session</h2><span class="note">Active · Rest · Added</span></div>
+  <div class="card session" role="button" tabindex="0" data-learn="session">
+    <div class="wtypes" id="wtypes">
+      <button data-w="stairs" aria-pressed="true">Stairs</button>
+      <button data-w="cardio">Cardio</button>
+      <button data-w="iron">Weights</button>
+    </div>
+    <div class="timer">
+      <span class="live"></span>
+      <span class="tv" id="sessTimer">46:59</span>
+      <span class="tl">Workout time</span>
+    </div>
+    <div class="splits">
+      <div class="split"><div class="sl"><i style="background:var(--green)"></i>Active</div><div class="sv">16:46</div></div>
+      <div class="split"><div class="sl"><i style="background:var(--blue)"></i>Rest</div><div class="sv">29:50</div></div>
+      <div class="split"><div class="sl"><i style="background:var(--gold)"></i>Added</div><div class="sv" style="color:var(--gold)">13:02</div></div>
+      <div class="split"><div class="sl"><i style="background:var(--muted2)"></i>Between sets</div><div class="sv">0:23</div></div>
+    </div>
+    <div class="verdict2" id="sessVerdict">You added <b>13:02</b> this session — <b>1:40</b> more than yesterday. The ascent continues, keep the pace.</div>
+    <button class="startbtn" id="startSess">Start live session</button>
+  </div>
+
+  <!-- INSIGHTS: better than whoop -->
+  <div class="sec-h"><h2>Smarter reads</h2><span class="note">Not in WHOOP</span></div>
+  <div class="insight" role="button" tabindex="0" data-learn="readiness">
+    <div class="ih"><span class="dot"></span><h3>True Readiness</h3><span class="merge">3 signals merged</span></div>
+    <p id="readyP"></p>
+  </div>
+  <div class="insight" role="button" tabindex="0" data-learn="link">
+    <div class="ih"><span class="dot"></span><h3>Deep sleep × HRV</h3><span class="merge">Linked</span></div>
+    <p id="linkP"></p>
+  </div>
+  <div class="insight">
+    <div class="ih"><span class="dot"></span><h3>Recovery comparison</h3></div>
+    <div class="cmp">
+      <div class="c"><div class="cl">Yesterday</div><div class="cv" id="cmpY">—</div><div class="cd" id="cmpYd"></div></div>
+      <div class="c"><div class="cl">7-day avg</div><div class="cv" id="cmpA">—</div><div class="cd" id="cmpAd"></div></div>
+      <div class="c"><div class="cl">Baseline</div><div class="cv" id="cmpB">—</div><div class="cd" id="cmpBd"></div></div>
+    </div>
+  </div>
+
+  <!-- DETAIL METRICS -->
+  <div class="sec-h"><h2>Body detail</h2><span class="note">Every metric explained</span></div>
+  <div class="grid2" id="detail"></div>
+
+  <!-- TRENDS -->
+  <div class="sec-h"><h2>Trends</h2><span class="note">14 days — the real story</span></div>
+  <div class="card trends" role="button" tabindex="0" data-learn="trends">
+    <div class="trend">
+      <div class="th"><span>Recovery</span><b id="trRecAvg"></b></div>
+      <svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline id="trRec" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""/></svg>
+    </div>
+    <div class="trend">
+      <div class="th"><span>HRV</span><b id="trHrvAvg"></b></div>
+      <svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline id="trHrv" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""/></svg>
+    </div>
+    <div class="trend">
+      <div class="th"><span>Sleep (hours)</span><b id="trSlpAvg"></b></div>
+      <svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline id="trSlp" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""/></svg>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="sec-h"><h2>Journal</h2><span class="note">Log what you did</span></div>
+  <div class="card">
+    <p class="jt">Tap what's true today. Ascent links your habits to your recovery so you learn what actually helps you.</p>
+    <div class="jchips" id="jchips"></div>
+    <div class="jlearn" id="jlearn"></div>
+  </div>
+
+  <p class="disc">Ascent is a smart guide that explains and motivates — not a medical service. Consult a professional for any health decision.</p>
+</div>
+
+<!-- NAV -->
+<nav class="nav"><div class="nav-in">
+  <button data-go="home" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-go="training"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>Training</button>
+  <button data-go="coach"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>Coach</button>
+</div></nav>
+
+<!-- ONBOARDING -->
+<div class="onb" id="onb" role="dialog" aria-modal="true" aria-label="Welcome to Ascent">
+  <button class="onb-skip" id="onbSkip">Skip</button>
+  <div class="onb-view"><div class="onb-track" id="onbTrack">
+    <section class="onb-step">
+      <div class="onb-mark">↑</div>
+      <h1>Ascent</h1>
+      <p class="onb-tag">Your body, understood.<br>Climb a little higher every day.</p>
+    </section>
+    <section class="onb-step">
+      <h2>Connect your device</h2>
+      <p class="onb-sub">Link your band or watch to stream your data.</p>
+      <div id="onbDevices"></div>
+    </section>
+    <section class="onb-step">
+      <h2>What matters most<br>to you?</h2>
+      <p class="onb-sub">We'll tune your coach around it.</p>
+      <div class="onb-goals" id="onbGoals"></div>
+    </section>
+    <section class="onb-step">
+      <h2>How Ascent works</h2>
+      <ul class="onb-how">
+        <li><b>Tap anything</b> — every metric explains what it is and how it's measured.</li>
+        <li><b>Your coach</b> reads your recovery and tells you exactly how hard to train today.</li>
+        <li><b>Climb</b> — add a little each day. Same workout, always rising.</li>
+      </ul>
+    </section>
+  </div></div>
+  <div class="onb-foot">
+    <div class="onb-dots" id="onbDots"></div>
+    <button class="startbtn onb-next" id="onbNext">Get started</button>
+  </div>
+</div>
+
+<!-- SHEET -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="handle"></div>
+  <div class="sc" id="sheetBody"></div>
+</div>
+
+<div class="cam" id="cam">
+  <video id="camVid" autoplay playsinline muted></video>
+  <div class="cam-top">
+    <button class="cam-ic" id="camClose" aria-label="Close">&#10005;</button>
+    <div class="cam-time" id="camTime">0:00</div>
+    <button class="cam-ic" id="camFlip" aria-label="Flip camera">&#8635;</button>
+  </div>
+  <div class="cam-ov">
+    <div class="cam-mark"><i>&#8593;</i> ASCENT</div>
+    <div class="cam-row">
+      <div class="cam-c"><div class="v"><i id="camRecoDot"></i><span id="camReco">82</span></div><div class="k">Recovery</div></div>
+      <div class="cam-c"><div class="v"><span id="camHr">73</span></div><div class="k">BPM</div></div>
+      <div class="cam-c"><div class="v"><span id="camStr">6.7</span></div><div class="k">Strain</div></div>
+    </div>
+  </div>
+  <div class="cam-ctrl"><button class="cam-shoot" id="camShoot" aria-label="Record"><span></span></button></div>
+  <div class="cam-note" id="camNote"><div id="camNoteT"></div></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var SC = {
+    high:{ rec:91, color:'var(--green)', recWord:'high', zoneTag:['Ready','var(--green)'],
+      sleep:93, sleepW:['Excellent','var(--green)'], sleepHrs:'8:05', deep:112, rem:116, light:193, awake:12, debt:'On target',
+      strain:8.1, strainW:['Light','var(--blue)'], strainTarget:'17–19',
+      hrv:106, rhr:48, resp:13.8, spo2:98, skin:'+0.1', yesterday:74, avg:78, base:74,
+      order:['Full <span class="hl">Push</span> Day','Your body\u2019s fully charged and rested. Today you push hard.'],
+      moves:[['Stairs','22 floors','+5','up','stairs'],['Cardio','45 min','+10','up','heart'],['Steps','11,000','+2,000','up','steps']] },
+    mid:{ rec:82, color:'var(--green)', recWord:'high', zoneTag:['Ready','var(--green)'],
+      sleep:72, sleepW:['Good','var(--amber)'], sleepHrs:'7:25', deep:151, rem:91, light:184, awake:18, debt:'1h 51m',
+      strain:6.7, strainW:['Light','var(--blue)'], strainTarget:'15–17',
+      hrv:98, rhr:59, resp:15.5, spo2:94, skin:'-0.1', yesterday:81, avg:71, base:74,
+      order:['Full <span class="hl">Push</span> Day','Your body\u2019s charged and rested. Today you add, not ease off.'],
+      moves:[['Stairs','18 floors','+3','up','stairs'],['Cardio','35 min','+5','up','heart'],['Steps','9,316','+700','up','steps']] },
+    low:{ rec:29, color:'var(--red)', recWord:'low', zoneTag:['Recover','var(--red)'],
+      sleep:58, sleepW:['Low','var(--red)'], sleepHrs:'5:41', deep:52, rem:61, light:163, awake:41, debt:'2h 10m',
+      strain:3.4, strainW:['Low','var(--blue)'], strainTarget:'8–10',
+      hrv:44, rhr:63, resp:15.8, spo2:95, skin:'+0.8', yesterday:44, avg:59, base:74,
+      order:['<span class="hl">Ease &amp; Recover</span> Day','Your body\u2019s drained. Today you ease off, not add.'],
+      moves:[['Easy walk','20 min','Light','flat','steps'],['Cardio','Skip today','\u221215','down','heart'],['Steps','6,000','Base','flat','steps']] }
+  };
+
+  var MI = {
+    stairs:'<path d="M3 20h5v-5h5v-5h5V5"/>',
+    heart:'<path d="M20.8 5.6a5 5 0 0 0-7 0L12 7.3l-1.8-1.7a5 5 0 1 0-7 7L12 21l8.8-8.4a5 5 0 0 0 0-7z"/>',
+    steps:'<path d="M6 4v9a3 3 0 0 0 6 0V9"/><path d="M18 20v-9a3 3 0 0 0-6 0v2"/>'
+  };
+
+  var CLIMB = [26,28,27,30,32,31];
+
+  var L = {
+    recovery:{ic:'↑',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'Recovery',en:'How ready you are today',
+      what:'Your body\u2019s readiness today, from 0 to 100%. It tells you how rested and ready you are to take on load.',
+      how:'Calculated while you sleep from 4 things: <b>heart rate variability (HRV)</b>, <b>resting heart rate</b>, <b>respiratory rate</b>, and <b>sleep quality &amp; duration</b>. Each is compared to <b>your own baseline</b> — not other people — and blended into one number.',
+      zones:[['67%+ — ready to push','var(--green)'],['34–66% — moderate','var(--amber)'],['Below 34% — recover','var(--red)']],
+      tip:'The biggest lever: enough, consistent sleep — and stay off the phone and heavy food an hour before bed.',
+      yours:function(s){return 'Your recovery today is <b>'+s.rec+'%</b> ('+s.recWord+'). '+(s.rec>=67?'Your body can handle a hard day.':s.rec>=34?'Good, but don\u2019t push to the limit.':'Your body is asking for rest today.');}},
+    sleep:{ic:'☾',icbg:'rgba(154,134,245,.16)',iccol:'var(--violet)',t:'Sleep',en:'How well you slept vs. what you need',
+      what:'Your sleep performance = how much you actually slept vs. how much your body needs. Not just hours — quality too.',
+      how:'Your body needs an amount of sleep based on your activity and accumulated sleep debt. The score = <b>actual sleep ÷ needed</b>. It also measures the stages (deep, REM, light) and how often you woke.',
+      zones:[['Deep — repairs muscle and body','var(--violet)'],['REM — memory and mood','var(--blue)'],['Light — transitional stage','var(--muted)']],
+      tip:'A consistent bedtime matters more than total hours. Sleep and wake at roughly the same time daily.',
+      yours:function(s){return 'You slept <b>'+s.sleepHrs+'</b> at <b>'+s.sleep+'%</b> performance ('+s.sleepW[0]+'). Your sleep debt is now '+s.debt+'.';}},
+    strain:{ic:'◆',icbg:'rgba(91,167,255,.16)',iccol:'var(--blue)',t:'Strain',en:'How hard you worked your heart',
+      what:'How much load you put on your heart during the day, from 0 to 21. The scale is logarithmic — the higher you go, the much harder it gets.',
+      how:'Calculated from <b>your heart rate all day</b> — how long you spent in high heart-rate zones and for how long. Not steps or movement — heart rate is the basis.',
+      zones:[['The coach sets a daily strain target','var(--gold)'],['Today\u2019s target is based on your recovery','var(--blue)']],
+      tip:'Balance strain with recovery. High strain on low recovery = a fast track to burnout and injury.',
+      yours:function(s){return 'Yesterday\u2019s strain was <b>'+s.strain+'</b> ('+s.strainW[0]+'). Today\u2019s target from your recovery: <b>'+s.strainTarget+'</b>.';}},
+    hrv:{ic:'∿',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'HRV — Heart Rate Variability',en:'The tiny gap between beats',
+      what:'The tiny time difference between one heartbeat and the next, in milliseconds. Your heart doesn\u2019t beat on a perfect metronome — there\u2019s slight variation, and that variation is <b>healthy</b>: it means your nervous system is balanced.',
+      how:'The device measures the intervals between beats while you sleep and calculates their spread (usually the RMSSD method). A <b>higher</b> number = your body is rested and ready. A <b>lower</b> number = stress, fatigue, dehydration, or illness coming.',
+      zones:[['HRV varies a lot from person to person','var(--muted)'],['Compare your number to yourself, not others','var(--gold)']],
+      tip:'It rises with: deep sleep, hydration, slow deep breathing. It drops with: poor sleep, dehydration, and stress.',
+      yours:function(s){return 'HRV today is <b>'+s.hrv+' ms</b>. '+(s.hrv>=85?'Above your baseline — your body is well recovered.':s.hrv>=65?'Close to your baseline — a balanced state.':'Below your baseline — a fatigue signal, ease off.');}},
+    rhr:{ic:'♥',icbg:'rgba(242,101,95,.14)',iccol:'var(--red)',t:'Resting Heart Rate',en:'Your heart at full rest',
+      what:'How many times your heart beats per minute when you\u2019re fully at rest — measured in your deepest sleep.',
+      how:'The average of the <b>lowest heart rate</b> you reached during sleep. Lower = a stronger, more efficient heart. It rises when you\u2019re tired, sick, under-slept, or had late caffeine.',
+      zones:[['A lower number usually = higher fitness','var(--green)'],['A sudden rise = a heads-up signal','var(--amber)']],
+      tip:'Regular cardio lowers it gradually over weeks — a great marker of your progress.',
+      yours:function(s){return 'Your resting HR is <b>'+s.rhr+'</b> bpm. '+(s.rhr<=50?'Excellent, an efficient heart.':s.rhr<=56?'Normal and good.':'Higher than usual — your body is working on something, rest.');}},
+    resp:{ic:'◡',icbg:'rgba(91,167,255,.14)',iccol:'var(--blue)',t:'Respiratory Rate',en:'Breaths per minute asleep',
+      what:'How many breaths you take per minute while you sleep.',
+      how:'The device senses your breathing movement at night. Normal is usually <b>12–18</b> breaths. It\u2019s usually very stable — so any sudden rise can be an early sign of illness or strain before you feel it.',
+      zones:[['Usually stable night to night','var(--blue)'],['Watch the change, not the number','var(--gold)']],
+      tip:'If it jumps clearly above your norm and you changed nothing — take it as a cue for extra rest.',
+      yours:function(s){return 'Your rate is <b>'+s.resp+'</b> breaths/min — within normal.';}},
+    spo2:{ic:'O',icbg:'rgba(74,222,128,.14)',iccol:'var(--green)',t:'Blood Oxygen (SpO₂)',en:'Oxygen saturation in your blood',
+      what:'The percentage of your blood that\u2019s saturated with oxygen.',
+      how:'A light sensor measures it through your skin while you sleep. Normal is <b>95–100%</b>.',
+      zones:[['95%+ — normal','var(--green)'],['A steady decline — see a professional','var(--amber)']],
+      tip:'A small dip on one night is normal. Consistency is what matters.',
+      yours:function(s){return 'Your oxygen is <b>'+s.spo2+'%</b> — normal.';}},
+    skin:{ic:'°',icbg:'rgba(240,185,76,.14)',iccol:'var(--amber)',t:'Skin Temperature',en:'Deviation from your normal',
+      what:'How far your skin temperature deviates from your normal, in degrees.',
+      how:'Compared to <b>your own baseline</b>. A <b>clear rise</b> can precede illness, or follow a hard day or a hot room.',
+      zones:[['Near zero = stable','var(--green)'],['A clear rise = pay attention','var(--amber)']],
+      tip:'Watch it alongside HRV and resting HR — if all three move the same way, your body is telling you to rest.',
+      yours:function(s){return 'Your deviation today is <b>'+s.skin+'°</b> — '+(parseFloat(s.skin)>=0.6?'a bit high, keep an eye on it.':'within normal.');}},
+    readiness:{ic:'★',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'True Readiness',en:'3 signals, one answer',
+      what:'WHOOP gives you recovery alone. Ascent merges <b>3 signals</b> into one sentence you can act on: recovery + sleep debt + skin temperature.',
+      how:'We read all three together. If recovery is high but your sleep debt is large or your temperature is up — we flag that the number may mislead. And if they all agree, we confirm you\u2019re genuinely ready.',
+      zones:[['3 signals agreeing = higher confidence','var(--green)'],['A conflict between them = caution','var(--amber)']],
+      tip:'Readiness isn\u2019t one number — it\u2019s several signals agreeing. That\u2019s what sets this read apart.',
+      yours:function(s){return readyText(s);}},
+    link:{ic:'∞',icbg:'rgba(154,134,245,.16)',iccol:'var(--violet)',t:'Deep Sleep × HRV',en:'How one drives the other',
+      what:'Something you won\u2019t clearly find in WHOOP: we link two metrics and show you how one affects the other.',
+      how:'Your deep sleep is what rebalances your nervous system, and that\u2019s what raises <b>HRV</b> in the morning. So when your deep sleep goes up, HRV usually rises — and your recovery with it.',
+      zones:[['More deep → higher HRV','var(--violet)'],['Less deep → lower HRV','var(--muted)']],
+      tip:'If you want to raise HRV, don\u2019t chase it directly — work on your deep sleep and it follows.',
+      yours:function(s){return 'Last night: deep <b>'+s.deep+' min</b> and HRV <b>'+s.hrv+'</b>. '+(s.deep>=85?'Strong deep sleep and HRV rose with it — a clear link.':s.deep>=70?'Moderate deep sleep, HRV followed.':'Low deep sleep last night, so HRV is down — focus on deeper sleep.');}}
+    ,
+    session:{ic:'◼',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'Workout Session',en:'Active, rest, and what you added',
+      what:'A screen that measures your workout moment by moment and breaks it down: how long you were <b>active</b>, how long you <b>rested</b>, and most importantly how much you <b>added</b> over yesterday.',
+      how:'From your heart rate and movement we separate active from rest. <b>Added</b> = the load you put on top of yesterday\u2019s workout. <b>Between sets</b> = time wasted between exercises.',
+      zones:[['Active — real heart work','var(--green)'],['Added — your ascent, the key one','var(--gold)'],['Between sets — minimize it','var(--muted)']],
+      tip:'Your goal: raise "Added" a little each day, and lower "Between sets." That\u2019s the heart of Ascent — don\u2019t just train, add.',
+      yours:function(s){return 'Last session: added <b>13:02</b> over yesterday — clear progress. Keep going.';}}
+    ,
+    livehr:{ic:'♥',icbg:'rgba(242,101,95,.14)',iccol:'var(--red)',t:'Live Heart Rate',en:'Your heartbeat, right now',
+      what:'Your beats per minute at this very moment — straight from the sensor, updating every second.',
+      how:'An optical sensor reads the blood-flow pulses at your wrist and counts the beats. At rest it\u2019s usually 50–90; it climbs the instant you move or stress.',
+      zones:[['Resting / Light — recovery &amp; warm-up','var(--green)'],['Moderate — steady cardio','var(--amber)'],['Hard / Max — real intensity','var(--red)']],
+      tip:'Your live zone tells you if you\u2019re actually working or just resting between sets — use it to push or hold back in the moment.',
+      yours:function(s){return 'Right now: <b>'+LIVE.hr+' bpm</b> — '+LIVE.zoneName+'.';}},
+    daystrain:{ic:'◆',icbg:'rgba(91,167,255,.14)',iccol:'var(--blue)',t:'Day Strain',en:'Load building up today',
+      what:'How much cardiovascular load you\u2019ve built up so far today, on the 0–21 scale. Unlike recovery (set overnight), this rises <b>live</b> as your day goes on.',
+      how:'It adds up every minute from your heart rate — higher zones for longer push it up. It only climbs during the day and resets overnight.',
+      zones:[['Below your target — room to push','var(--green)'],['At target — matched to your recovery','var(--gold)'],['Above target on low recovery — back off','var(--red)']],
+      tip:'Chase the target the coach set from your recovery — not a fixed number.',
+      yours:function(s){return 'So far today: <b>'+LIVE.strain.toFixed(1)+'</b>. Today\u2019s target: <b>'+s.strainTarget+'</b>.';}},
+    steps:{ic:'⇡',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'Steps',en:'Counted live today',
+      what:'Your step count so far today, updating as you move.',
+      how:'The watch\u2019s motion sensor detects the rhythm of walking and counts each step.',
+      tip:'One of your three daily add levers — a small bump each day compounds into the ascent.',
+      yours:function(s){return 'So far today: <b>'+LIVE.steps.toLocaleString()+'</b> steps. Goal 10,000.';}},
+    cals:{ic:'◉',icbg:'rgba(240,185,76,.14)',iccol:'var(--amber)',t:'Active Calories',en:'Burned by movement today',
+      what:'The energy you\u2019ve burned through movement today — on top of what your body burns at rest.',
+      how:'Estimated from your heart rate and movement: the harder and longer you move, the faster it climbs.',
+      tip:'A rough guide, not an exact figure — follow the trend, not the single number.',
+      yours:function(s){return 'So far today: <b>'+LIVE.cals.toLocaleString()+'</b> active cal.';}},
+    stress:{ic:'◐',icbg:'rgba(74,222,128,.14)',iccol:'var(--green)',t:'Stress Monitor',en:'Live nervous-system load',
+      what:'A live read of how activated your nervous system is right now, from calm to high.',
+      how:'Built from your live heart rate and its variability. A high heart rate with low variability = higher stress. It moves in real time.',
+      zones:[['Low — calm, recovering','var(--green)'],['Medium — alert, engaged','var(--amber)'],['High — tense, take a breath','var(--red)']],
+      tip:'See it climb? Thirty seconds of slow breathing brings it down — you can watch it drop live.',
+      yours:function(s){return 'Right now: <b>'+LIVE.stressLabel+'</b>.';}},
+    trends:{ic:'↗',icbg:'var(--gold-soft)',iccol:'var(--gold)',t:'Trends',en:'The 14-day picture',
+      what:'One day can lie — a bad night, a stressful meeting. Trends show where your recovery, HRV and sleep are really heading over two weeks.',
+      how:'We plot each day\u2019s value and the line shows the direction. A rising HRV trend means you\u2019re adapting well; a falling one means load is piling up faster than you recover.',
+      zones:[['Rising — adapting, keep going','var(--green)'],['Flat — holding steady','var(--amber)'],['Falling — ease off and recover','var(--red)']],
+      tip:'Judge your training by the trend, not any single morning.',
+      yours:function(s){return '14-day recovery average: <b>'+TR.recAvg+'%</b>, trending '+TR.dir+'.';}},
+    journal:{ic:'✎',icbg:'rgba(154,134,245,.14)',iccol:'var(--violet)',t:'Journal',en:'What you did, and what it did to you',
+      what:'A quick daily log of your habits. Over time, Ascent links them to your recovery so you learn what actually helps you.',
+      how:'Tap what\u2019s true today. We compare your recovery on days you did something vs. days you didn\u2019t, and surface the patterns that matter for you.',
+      tip:'The more consistently you log, the sharper the patterns — a minute a day.',
+      yours:function(s){return 'Keep logging — a couple of weeks of entries and your personal patterns show up here.';}}
+  };
+
+  function readyText(s){
+    var hot = parseFloat(s.skin)>=0.6;
+    if(s.rec>=67 && !hot) return 'Your recovery is <b>'+s.rec+'%</b>, your temperature is stable, and your sleep debt is small — all three signals agree. <b>You\u2019re genuinely ready</b>, push with confidence.';
+    if(s.rec<34) return 'Recovery <b>'+s.rec+'%</b>, sleep debt <b>'+s.debt+'</b>, skin temp '+s.skin+'°. All three say the same thing: <b>today is for recovery</b>.';
+    return 'Recovery <b>'+s.rec+'%</b>, but skin temp '+s.skin+'° and sleep debt '+s.debt+'. The number is okay, but there are mild warning signs — <b>push moderately</b> and watch yourself.';
+  }
+
+  var cur='mid';
+
+  function detailDefs(s){return [
+    ['hrv','HRV',s.hrv,' ms'],['rhr','Resting HR',s.rhr,''],
+    ['resp','Respiratory',s.resp,''],['spo2','Blood O₂',s.spo2,'%'],
+    ['skin','Skin temp',s.skin,'°'],['sleep','Sleep debt',s.debt,''] ];}
+
+  function ringOffset(pct){var C=2*Math.PI*41;return C-(C*pct/100);}
+
+  function render(key){
+    var s=SC[key]; cur=key;
+    document.getElementById('verdict').innerHTML=s.order[0];
+    document.getElementById('heroSub').innerHTML='<b>'+s.order[1]+'</b> Focus on a small steady increase — a step, a floor, a minute — every day.';
+    document.getElementById('recNum').textContent=s.rec;
+    var arc=document.getElementById('heroArc'); arc.setAttribute('stroke',s.color);
+    if(RM){arc.style.transition='none';arc.style.strokeDashoffset=ringOffset(s.rec);}
+    else{arc.style.strokeDashoffset='257.6';requestAnimationFrame(function(){requestAnimationFrame(function(){arc.style.strokeDashoffset=ringOffset(s.rec);});});}
+
+    set('mRec',s.rec); tag('mRecTag',s.zoneTag);
+    set('mSleep',s.sleep); tag('mSleepTag',s.sleepW);
+    document.getElementById('mStrain').textContent=s.strain.toFixed(1); tag('mStrainTag',s.strainW);
+
+    document.getElementById('planTitle').innerHTML=s.order[0].replace(/<[^>]+>/g,'');
+    var pill=document.getElementById('planPill');
+    pill.textContent=s.zoneTag[0]; pill.style.color=s.color; pill.style.background='color-mix(in srgb,'+s.color+' 16%, transparent)';
+    document.getElementById('planWhy').textContent = (key==='low'
+      ? 'Your recovery is low, so today we break the routine and ease off. The increase comes back tomorrow once your body rests.'
+      : 'Your same daily workout — but today we add exactly what your body can handle. That is the ascent.');
+    var mv=document.getElementById('moves'); mv.innerHTML='';
+    s.moves.forEach(function(m){
+      var d=document.createElement('div'); d.className='move';
+      d.innerHTML='<div class="mi"><svg viewBox="0 0 24 24">'+MI[m[4]]+'</svg></div>'+
+        '<div class="mt"><div class="mn">'+m[0]+'</div><div class="md">'+m[1]+'</div></div>'+
+        '<div class="delta '+m[3]+'">'+m[2]+'</div>';
+      mv.appendChild(d);
+    });
+    var today = key==='high'?38:key==='mid'?35:20;
+    var series = CLIMB.concat([today]);
+    var max=Math.max.apply(null,series);
+    var bars=document.getElementById('bars'); bars.innerHTML='';
+    series.forEach(function(v,i){
+      var b=document.createElement('div'); b.className='b'+(i===6?' now':'');
+      var h=Math.round(v/max*100);
+      b.innerHTML='<div class="fill" style="height:0"></div><div class="dl">'+(i===6?'Today':v)+'</div>';
+      bars.appendChild(b);
+      var f=b.querySelector('.fill');
+      if(RM){f.style.height=h+'%';}
+      else{requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.height=h+'%';});});}
+    });
+    document.getElementById('climbUp').textContent = key==='low'?'Rest day':('▲ up from '+CLIMB[0]+' to '+today);
+
+    document.getElementById('readyP').innerHTML=readyText(s);
+    document.getElementById('linkP').innerHTML=L.link.yours(s);
+    cmp('cmpY','cmpYd',s.rec,s.yesterday);
+    cmp('cmpA','cmpAd',s.rec,s.avg);
+    cmp('cmpB','cmpBd',s.rec,s.base);
+
+    var dc=document.getElementById('detail'); dc.innerHTML='';
+    detailDefs(s).forEach(function(d){
+      var el=document.createElement('div'); el.className='metric'; el.setAttribute('role','button');
+      el.tabIndex=0; el.dataset.learn=d[0];
+      el.innerHTML='<span class="ask">?</span><div class="lbl">'+d[1]+'</div><div class="big">'+d[2]+'<small>'+d[3]+'</small></div>';
+      dc.appendChild(el);
+    });
+    save();
+  }
+  function set(id,v){document.getElementById(id).textContent=v;}
+  function tag(id,w){var e=document.getElementById(id);e.textContent=w[0];e.style.color=w[1];
+    e.style.background='color-mix(in srgb,'+w[1]+' 15%, transparent)';}
+  function cmp(idv,idd,now,was){
+    document.getElementById(idv).textContent=was+'%';
+    var d=now-was, e=document.getElementById(idd);
+    e.textContent=(d>0?'▲ +':d<0?'▼ ':'= ')+(d===0?'':Math.abs(d));
+    e.style.color=d>0?'var(--green)':d<0?'var(--red)':'var(--muted2)';
+  }
+
+  var scrim=document.getElementById('scrim'),sheet=document.getElementById('sheet'),body=document.getElementById('sheetBody');
+  var lastFocus=null;
+  function openSheet(html){body.innerHTML=html;body.scrollTop=0;scrim.classList.add('open');sheet.classList.add('open');}
+  function closeSheet(){scrim.classList.remove('open');sheet.classList.remove('open');
+    if(typeof sessTimerInt!=='undefined'&&sessTimerInt){clearInterval(sessTimerInt);sessTimerInt=null;}
+    if(lastFocus)try{lastFocus.focus()}catch(e){}}
+  scrim.addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+
+  function learn(k){
+    var d=L[k],s=SC[cur];if(!d)return;
+    var z=(d.zones||[]).map(function(x){return '<div class="z"><i style="background:'+x[1]+'"></i>'+x[0]+'</div>';}).join('');
+    var h='<div class="shd"><div class="ic" style="background:'+d.icbg+';color:'+d.iccol+'">'+d.ic+'</div>'+
+      '<div><h2>'+d.t+'</h2><div class="en">'+d.en+'</div></div></div>'+
+      '<div class="yours"><div class="bl">Your number today</div><p>'+d.yours(s)+'</p></div>'+
+      '<div class="block"><div class="bl">What is it?</div><p>'+d.what+'</p></div>'+
+      '<div class="block"><div class="bl">How it\u2019s calculated</div><p>'+d.how+'</p></div>'+
+      (z?'<div class="block"><div class="bl">Levels</div><div class="zones">'+z+'</div></div>':'')+
+      '<div class="block"><div class="bl">Tip</div><p>'+d.tip+'</p></div>';
+    openSheet(h);
+  }
+
+  var QA={
+    why:['Why today?',function(s){return s.rec>=67?'Because your recovery is <b>'+s.rec+'%</b> and your sleep and HRV are all above your baseline. Your body is fully charged — an ideal day to push and add load.':s.rec>=34?'Recovery <b>'+s.rec+'%</b> — a middle state. You can train and add a little, but don\u2019t hit your max so you\u2019re not wrecked tomorrow.':'Recovery <b>'+s.rec+'%</b> is low, HRV is down and your resting HR is up. Your body is repairing itself — if you push today you go backward, not forward.';}],
+    how:['How much do I add?',function(s){return cur==='low'?'Today, don\u2019t add. Ease off: an easy walk only, stay at your base or below. The increase returns as soon as your recovery climbs back above 50%.':'Today add: <b>'+s.moves[0][2]+' '+s.moves[0][0]+'</b>, <b>'+s.moves[1][2]+' min cardio</b>, and <b>'+s.moves[2][2]+' steps</b>. A small steady increase beats a big jump that breaks you.';}],
+    tomorrow:['What raises recovery tomorrow?',function(s){return 'Three things in order of impact: <b>1)</b> sleep 30–60 min earlier tonight. <b>2)</b> drink enough water and avoid heavy food within two hours of bed. <b>3)</b> 3 minutes of slow breathing before sleep — it raises HRV.';}],
+    hrv:['What is HRV?',function(s){return 'HRV is the tiny variation between your heartbeats. Higher = your body is rested and balanced, lower = stress or fatigue. Your number today is <b>'+s.hrv+'</b>. Want the full explanation? Tap the HRV card under Body detail.';}]
+  };
+  function coachChat(){
+    var s=SC[cur];
+    var open=s.rec>=67?'Good morning Omar. Your recovery today is <b>'+s.rec+'%</b> — a full push day. Ready for me to tell you exactly what to do?'
+      :s.rec>=34?'Hey Omar. Recovery <b>'+s.rec+'%</b> today — we go moderate. Ask me anything.'
+      :'Omar, recovery <b>'+s.rec+'%</b> today. Today is a recovery day. Let me explain why.';
+    var h='<div class="shd"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">↑</div>'+
+      '<div><h2>Ascent Coach</h2><div class="en">Reads your body and answers you</div></div></div>'+
+      '<div class="chat" id="chat"><div class="bub coach">'+open+'</div></div>'+
+      '<div class="chips" id="chips"></div>';
+    openSheet(h);
+    var chips=document.getElementById('chips');
+    Object.keys(QA).forEach(function(k){
+      var b=document.createElement('button');b.textContent=QA[k][0];
+      b.addEventListener('click',function(){askCoach(k);});
+      chips.appendChild(b);
+    });
+  }
+  function askCoach(k){
+    var chat=document.getElementById('chat');if(!chat)return;
+    var me=document.createElement('div');me.className='bub me';me.textContent=QA[k][0];chat.appendChild(me);
+    var co=document.createElement('div');co.className='bub coach';co.innerHTML=QA[k][1](SC[cur]);chat.appendChild(co);
+    body.scrollTop=body.scrollHeight;
+  }
+
+  document.querySelector('.app').addEventListener('click',function(e){
+    var el=e.target.closest('[data-learn]');if(el){lastFocus=el;learn(el.dataset.learn);}
+  });
+  document.querySelector('.app').addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')){var el=e.target.closest('[data-learn]');if(el){e.preventDefault();lastFocus=el;learn(el.dataset.learn);}}
+  });
+
+  document.querySelectorAll('[data-sim]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-sim]').forEach(function(x){x.setAttribute('aria-pressed','false');});
+      b.setAttribute('aria-pressed','true');
+      render(b.dataset.sim);
+    });
+  });
+
+  var WT={stairs:['46:59','16:46','29:50','13:02','0:23','1:40'],
+    cardio:['38:00','24:10','13:50','8:40','0:15','1:05'],
+    iron:['52:20','18:30','33:50','11:15','0:40','2:10']};
+  function setWT(k){var d=WT[k];document.getElementById('sessTimer').textContent=d[0];
+    var sv=document.querySelectorAll('.session .sv');
+    sv[0].textContent=d[1];sv[1].textContent=d[2];sv[2].textContent=d[3];sv[3].textContent=d[4];
+    document.getElementById('sessVerdict').innerHTML='You added <b>'+d[3]+'</b> this session — <b>'+d[5]+'</b> more than yesterday. The ascent continues, keep the pace.';}
+  document.querySelectorAll('#wtypes button').forEach(function(b){
+    b.addEventListener('click',function(e){e.stopPropagation();
+      document.querySelectorAll('#wtypes button').forEach(function(x){x.setAttribute('aria-pressed','false');});
+      b.setAttribute('aria-pressed','true');setWT(b.dataset.w);});
+    b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')e.stopPropagation();});
+  });
+
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var g=b.dataset.go;
+      if(g==='coach'){coachChat();return;}
+      document.querySelectorAll('[data-go]').forEach(function(x){x.removeAttribute('aria-current');});
+      b.setAttribute('aria-current','true');
+      var t=document.getElementById(g);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+    });
+  });
+
+  // ---- device / connect ----
+  var deviceBtn=document.getElementById('deviceBtn');
+  var DEVICES=[['Apple Watch Ultra','watchOS · heart rate, O₂, temp','watch'],
+    ['Ascent Band','7-day battery · 24/7 sensor','band'],
+    ['WHOOP 5.0','band · recovery, sleep, strain','band']];
+  var DEV_SVG={watch:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-2.5h5L15 6M9 18l.5 2.5h5L15 18"/>',
+    band:'<rect x="4" y="9" width="16" height="6" rx="3"/><circle cx="12" cy="12" r="1.6"/>'};
+  function connectSheet(){
+    var opts=DEVICES.map(function(d,i){return '<button class="pair" data-pi="'+i+'"><span class="pw"><svg viewBox="0 0 24 24">'+DEV_SVG[d[2]]+'</svg></span><span class="pt"><b>'+d[0]+'</b><span>'+d[1]+'</span></span><span class="pc">+</span></button>';}).join('');
+    var h='<div class="shd"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">⌁</div><div><h2>Connect a device</h2><div class="en">Link your watch or band to Ascent</div></div></div>'+
+      '<div class="devcur"><div class="dc-ic"><svg viewBox="0 0 24 24">'+DEV_SVG.band+'</svg></div><div class="dc-t"><b>'+document.getElementById('devName').textContent+'</b><span>Connected · synced today · Peak member</span></div></div>'+
+      '<div class="block"><div class="bl">Pair a new device</div>'+opts+'</div>'+
+      '<div class="pairmsg" id="pairMsg">Choose a device to pair. Keep it close and awake.</div>'+
+      '<button id="onbReplayBtn" style="width:100%;margin-top:16px;padding:13px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer">See the welcome tour</button>';
+    openSheet(h);
+    document.querySelectorAll('#sheetBody .pair').forEach(function(b){b.addEventListener('click',function(){pair(DEVICES[+b.dataset.pi]);});});
+    var rb=document.getElementById('onbReplayBtn');if(rb)rb.addEventListener('click',function(){closeSheet();onbReplay();});
+  }
+  function pair(d){
+    var msg=document.getElementById('pairMsg');
+    msg.innerHTML='<div class="pairbar"><i id="pbar"></i></div><b>Pairing '+d[0]+'…</b>';
+    var bar=document.getElementById('pbar'),p=0;
+    requestAnimationFrame(function(){bar.style.width='8%';});
+    var it=setInterval(function(){p+=Math.random()*22+8;if(p>=100){clearInterval(it);bar.style.width='100%';
+      setTimeout(function(){msg.innerHTML='<b style="color:var(--green)">✓ '+d[0]+' connected</b><br>Now streaming your live data.';
+        document.getElementById('devName').textContent=d[0];
+        document.getElementById('devState').innerHTML='<i class="dot-sync"></i>Connected · synced today';},450);
+    }else{bar.style.width=p+'%';}},420);
+  }
+  deviceBtn.addEventListener('click',connectSheet);
+
+  // ---- live "right now" ----
+  var LIVE={hr:73,zoneName:'Resting zone',strain:6.7,steps:9316,cals:1900,stress:28,stressLabel:'Low'};
+  var hist=[]; for(var hi0=0;hi0<40;hi0++)hist.push(73+Math.round(Math.sin(hi0/3)*4));
+  function zoneOf(hr){return hr<95?['Resting zone','var(--green)']:hr<114?['Light zone','var(--green)']:hr<133?['Moderate zone','var(--amber)']:hr<152?['Hard zone','var(--red)']:['Max zone','var(--red)'];}
+  function drawSpark(){
+    var n=hist.length,lo=50,hiv=155,pts=[];
+    for(var i=0;i<n;i++){var x=i/(n-1)*120;var y=46-((Math.max(lo,Math.min(hiv,hist[i]))-lo)/(hiv-lo))*44-1;pts.push(x.toFixed(1)+','+y.toFixed(1));}
+    var el=document.getElementById('hrLine'); if(el)el.setAttribute('points',pts.join(' '));
+  }
+  function tickLive(){
+    var target = sessTimerInt ? 132 : 74;
+    var stepv = Math.max(-5,Math.min(5, target-LIVE.hr));
+    LIVE.hr = Math.round(LIVE.hr + stepv*0.25 + (Math.random()-0.5)*4);
+    LIVE.hr = Math.max(56, Math.min(178, LIVE.hr));
+    var z=zoneOf(LIVE.hr); LIVE.zoneName=z[0];
+    LIVE.steps += Math.floor(Math.random()*5)+(LIVE.hr>100?3:0);
+    LIVE.cals += (LIVE.hr>120?0.09:LIVE.hr>90?0.04:0.015);
+    LIVE.strain += (LIVE.hr>120?0.004:0.0008);
+    LIVE.stress += (Math.random()-0.5)*8; LIVE.stress=Math.max(8,Math.min(92,LIVE.stress));
+    var sl = LIVE.stress<34?['Low','var(--green)']:LIVE.stress<67?['Medium','var(--amber)']:['High','var(--red)'];
+    LIVE.stressLabel=sl[0];
+    hist.push(LIVE.hr); if(hist.length>40)hist.shift();
+    var hn=document.getElementById('hrNow'); if(hn)hn.textContent=LIVE.hr;
+    var hz=document.getElementById('hrZone'); if(hz){hz.textContent=z[0];hz.style.color=z[1];}
+    var ds=document.getElementById('dStrain'); if(ds)ds.textContent=LIVE.strain.toFixed(1);
+    var dp=document.getElementById('dSteps'); if(dp)dp.textContent=LIVE.steps.toLocaleString();
+    var dc=document.getElementById('dCals'); if(dc)dc.textContent=Math.round(LIVE.cals).toLocaleString();
+    var sf=document.getElementById('stFill'); if(sf){sf.style.width=Math.round(LIVE.stress)+'%';sf.style.background=sl[1];}
+    var stl=document.getElementById('stLabel'); if(stl){stl.textContent=sl[0];stl.style.color=sl[1];}
+    drawSpark();
+  }
+  drawSpark();
+  if(!RM) setInterval(tickLive,1000);
+
+  // ---- live session ----
+  var sessTimerInt=null;
+  function mmss(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
+  function liveSession(){
+    var h='<div class="shd"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">●</div><div><h2>Live session</h2><div class="en">Recording now</div></div></div>'+
+      '<div style="text-align:center;padding:12px 0 2px"><div style="font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1.5px" id="lsT">0:00</div><div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px">Elapsed</div></div>'+
+      '<div class="splits" style="margin-top:20px">'+
+        '<div class="split"><div class="sl"><i style="background:var(--red)"></i>Heart rate</div><div class="sv" id="lsHR">—</div></div>'+
+        '<div class="split"><div class="sl"><i style="background:var(--amber)"></i>Active cal</div><div class="sv" id="lsCal">0</div></div>'+
+        '<div class="split"><div class="sl"><i style="background:var(--green)"></i>Active time</div><div class="sv" id="lsAct">0:00</div></div>'+
+        '<div class="split"><div class="sl"><i style="background:var(--blue)"></i>Avg HR</div><div class="sv" id="lsAvg">—</div></div>'+
+      '</div>'+
+      '<button class="startbtn" id="lsStop" style="background:linear-gradient(145deg,var(--red),#c4443f);color:#fff">Stop &amp; save</button>';
+    openSheet(h);
+    var sec=0,act=0,cal=0,sum=0,cnt=0;
+    document.getElementById('lsStop').addEventListener('click',stopSession);
+    clearInterval(sessTimerInt);
+    sessTimerInt=setInterval(function(){
+      var T=document.getElementById('lsT'); if(!T){clearInterval(sessTimerInt);sessTimerInt=null;return;}
+      sec++; if(LIVE.hr>88)act++; cal+=LIVE.hr>120?0.14:0.07; sum+=LIVE.hr;cnt++;
+      T.textContent=mmss(sec);
+      document.getElementById('lsHR').textContent=LIVE.hr;
+      document.getElementById('lsCal').textContent=Math.round(cal);
+      document.getElementById('lsAct').textContent=mmss(act);
+      document.getElementById('lsAvg').textContent=Math.round(sum/cnt);
+    },1000);
+  }
+  function stopSession(){clearInterval(sessTimerInt);sessTimerInt=null;closeSheet();}
+  document.getElementById('startSess').addEventListener('click',function(e){e.stopPropagation();liveSession();});
+
+  // ---- trends ----
+  var rec14=[54,60,57,63,58,66,62,70,65,72,68,75,71,77],
+      hrv14=[58,61,55,64,60,67,63,70,66,72,69,74,71,76],
+      slp14=[6.2,6.8,5.9,7.1,6.4,7.3,6.7,7.6,6.9,7.4,7.0,7.8,7.2,7.9];
+  var TR={};
+  function drawTrend(id,arr){
+    var n=arr.length,lo=Math.min.apply(null,arr),hiv=Math.max.apply(null,arr),pts=[];
+    for(var i=0;i<n;i++){var x=i/(n-1)*100;var y=46-((arr[i]-lo)/((hiv-lo)||1))*42-2;pts.push(x.toFixed(1)+','+y.toFixed(1));}
+    var el=document.getElementById(id); if(el)el.setAttribute('points',pts.join(' '));
+  }
+  function avgOf(a){return a.reduce(function(x,y){return x+y;},0)/a.length;}
+  (function(){
+    drawTrend('trRec',rec14);drawTrend('trHrv',hrv14);drawTrend('trSlp',slp14);
+    TR.recAvg=Math.round(avgOf(rec14)); TR.dir = rec14[13]>rec14[0]?'up ▲':rec14[13]<rec14[0]?'down ▼':'flat';
+    document.getElementById('trRecAvg').textContent='avg '+TR.recAvg+'% · '+TR.dir;
+    document.getElementById('trHrvAvg').textContent='avg '+Math.round(avgOf(hrv14))+' ms · up ▲';
+    document.getElementById('trSlpAvg').textContent='avg '+avgOf(slp14).toFixed(1)+' h · up ▲';
+  })();
+
+  // ---- journal ----
+  var JKEYS=[['sleep7','Slept 7h+'],['hydrate','Hydrated well'],['steps10','10k steps'],['caffeine','Late caffeine'],['screen','Screen before bed'],['stressday','Stressful day'],['trained','Trained hard'],['sauna','Sauna / stretch']];
+  var jKey='suud_j_'+new Date().toISOString().slice(0,10);
+  var jState={}; try{jState=JSON.parse(localStorage.getItem(jKey)||'{}')||{};}catch(e){jState={};}
+  function jsave(){try{localStorage.setItem(jKey,JSON.stringify(jState));}catch(e){}}
+  (function(){
+    var box=document.getElementById('jchips'); box.innerHTML='';
+    JKEYS.forEach(function(k){
+      var b=document.createElement('button'); b.textContent=k[1];
+      b.setAttribute('aria-pressed', jState[k[0]]?'true':'false');
+      b.addEventListener('click',function(){jState[k[0]]=!jState[k[0]];b.setAttribute('aria-pressed',jState[k[0]]?'true':'false');jsave();});
+      box.appendChild(b);
+    });
+    document.getElementById('jlearn').innerHTML='Example pattern: your recovery tends to run <b>higher</b> on days you log <b>Hydrated well</b> and <b>Slept 7h+</b>. Keep logging and your own links appear here.';
+  })();
+
+  // ---- onboarding ----
+  var ONB=document.getElementById('onb'), onbStep=0, onbWired=false;
+  var ONB_LABELS=['Get started','Continue','Continue','Enter Ascent'];
+  function onbFinish(){ONB.classList.add('hidden');try{localStorage.setItem('suud_onboarded','1');}catch(e){}}
+  function onbGo(n){
+    onbStep=Math.max(0,Math.min(3,n));
+    document.getElementById('onbTrack').style.transform='translateX(-'+(onbStep*100)+'%)';
+    var dots=document.querySelectorAll('#onbDots i');
+    dots.forEach(function(d,i){d.className=i===onbStep?'on':'';});
+    document.getElementById('onbNext').textContent=ONB_LABELS[onbStep];
+  }
+  function onbBuild(){
+    document.getElementById('onbDevices').innerHTML=DEVICES.map(function(d,i){
+      return '<button class="pair" data-oi="'+i+'"><span class="pw"><svg viewBox="0 0 24 24">'+DEV_SVG[d[2]]+'</svg></span><span class="pt"><b>'+d[0]+'</b><span>'+d[1]+'</span></span><span class="pc">+</span></button>';}).join('');
+    document.querySelectorAll('#onbDevices .pair').forEach(function(b){b.addEventListener('click',function(){
+      document.querySelectorAll('#onbDevices .pair').forEach(function(x){x.style.borderColor='';x.querySelector('.pc').textContent='+';x.querySelector('.pc').style.color='';});
+      b.style.borderColor='var(--gold)';var pc=b.querySelector('.pc');pc.textContent='✓';pc.style.color='var(--gold)';
+      var d=DEVICES[+b.dataset.oi];document.getElementById('devName').textContent=d[0];
+    });});
+    var GOALS=[['Recovery','Train smart, avoid burnout'],['Sleep','Fix sleep, feel sharp'],['Performance','Push harder, climb faster']];
+    document.getElementById('onbGoals').innerHTML=GOALS.map(function(g,i){
+      return '<button class="goal" data-gi="'+i+'" aria-pressed="false"><div><b>'+g[0]+'</b><span>'+g[1]+'</span></div></button>';}).join('');
+    document.querySelectorAll('#onbGoals .goal').forEach(function(b){b.addEventListener('click',function(){
+      document.querySelectorAll('#onbGoals .goal').forEach(function(x){x.setAttribute('aria-pressed','false');});
+      b.setAttribute('aria-pressed','true');});});
+    var dots=document.getElementById('onbDots');dots.innerHTML='';
+    for(var i=0;i<4;i++){var el=document.createElement('i');if(i===0)el.className='on';dots.appendChild(el);}
+    if(!onbWired){onbWired=true;
+      document.getElementById('onbNext').addEventListener('click',function(){if(onbStep>=3)onbFinish();else onbGo(onbStep+1);});
+      document.getElementById('onbSkip').addEventListener('click',onbFinish);
+    }
+  }
+  // Never auto-show onboarding — storage can't persist in the artifact sandbox on an iOS home-screen shortcut, so it would nag on every open. Reachable from Manage → "See the welcome tour".
+  ONB.classList.add('hidden');
+  function onbReplay(){onbBuild();onbStep=0;onbGo(0);ONB.classList.remove('hidden');}
+
+  function tick(){var d=new Date();var h=d.getHours(),m=d.getMinutes();
+    document.getElementById('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  tick();setInterval(tick,30000);
+
+  function save(){try{sessionStorage.setItem('suud_sim',cur);}catch(e){}}
+  var start='mid';try{var v=sessionStorage.getItem('suud_sim');if(v&&SC[v])start=v;}catch(e){}
+  if(start!=='mid'){document.querySelectorAll('[data-sim]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.sim===start?'true':'false');});}
+  render(start);
+
+  // ---- live WHOOP sync from the Ascent cloud server ----
+  var WHOOP_URL='/api/snapshot'+(location.search||'');
+  function fmtHM(mins){if(mins==null)return null;mins=Math.round(mins);var h=Math.floor(mins/60),m=mins%60;return h+':'+(m<10?'0':'')+m;}
+  function fmtDebt(mins){if(mins==null)return null;mins=Math.round(mins);if(mins<60)return mins+' min';var h=Math.floor(mins/60),m=mins%60;return h+'h'+(m?' '+m+'m':'');}
+  function applySnapshot(d){
+    if(!d||!d.ok)return;
+    var m=SC.mid, r=d.recovery, s=d.sleep, c=d.cycle;
+    if(r){
+      if(r.score!=null){m.rec=Math.round(r.score);
+        if(m.rec>=67){m.color='var(--green)';m.recWord='high';m.zoneTag=['Ready','var(--green)'];m.order=['Full <span class="hl">Push</span> Day','Your body\u2019s charged and rested. Today you add, not ease off.'];m.strainTarget='16\u201318';}
+        else if(m.rec>=34){m.color='var(--amber)';m.recWord='moderate';m.zoneTag=['Moderate','var(--amber)'];m.order=['Moderate <span class="hl">Push</span> Day','You\u2019re in good shape. Add a little, don\u2019t overdo it.'];m.strainTarget='12\u201314';}
+        else{m.color='var(--red)';m.recWord='low';m.zoneTag=['Recover','var(--red)'];m.order=['<span class="hl">Ease &amp; Recover</span> Day','Your body\u2019s tired. Today you ease off, not add.'];m.strainTarget='8\u201310';}
+      }
+      if(r.hrv!=null)m.hrv=Math.round(r.hrv);
+      if(r.rhr!=null)m.rhr=Math.round(r.rhr);
+      if(r.spo2!=null)m.spo2=Math.round(r.spo2);
+      if(r.skin_dev!=null)m.skin=(r.skin_dev>=0?'+':'')+Number(r.skin_dev).toFixed(1);
+    }
+    if(d.recovery_prev!=null)m.yesterday=Math.round(d.recovery_prev);
+    if(d.recovery_avg!=null)m.avg=Math.round(d.recovery_avg);
+    if(s){
+      if(s.perf!=null){m.sleep=Math.round(s.perf);m.sleepW=s.perf>=85?['Excellent','var(--green)']:s.perf>=70?['Good','var(--amber)']:['Low','var(--red)'];}
+      if(s.in_bed_min!=null)m.sleepHrs=fmtHM(s.in_bed_min);
+      if(s.deep_min!=null)m.deep=s.deep_min;
+      if(s.rem_min!=null)m.rem=s.rem_min;
+      if(s.light_min!=null)m.light=s.light_min;
+      if(s.awake_min!=null)m.awake=s.awake_min;
+      if(s.debt_min!=null)m.debt=fmtDebt(s.debt_min);
+      if(s.resp!=null)m.resp=Math.round(s.resp*10)/10;
+    }
+    if(c){
+      if(c.strain!=null){m.strain=Math.round(c.strain*10)/10;m.strainW=c.strain<10?['Light','var(--blue)']:c.strain<14?['Moderate','var(--blue)']:['High','var(--blue)'];LIVE.strain=c.strain;var dst=document.getElementById('dStrain');if(dst)dst.textContent=Number(c.strain).toFixed(1);}
+      if(c.steps!=null){LIVE.steps=c.steps;m.moves[2][1]=Number(c.steps).toLocaleString();var dsp=document.getElementById('dSteps');if(dsp)dsp.textContent=Number(c.steps).toLocaleString();}
+      if(c.cal!=null){LIVE.cals=c.cal;var dca=document.getElementById('dCals');if(dca)dca.textContent=Number(c.cal).toLocaleString();}
+      if(c.avg_hr!=null){LIVE.hr=Math.round(c.avg_hr);if(RM){var hn=document.getElementById('hrNow');if(hn)hn.textContent=LIVE.hr;}}
+    }
+    render(cur);
+    lastSync=Date.now();setSyncLabel();
+  }
+  // ---- Auto-refresh: keep WHOOP data current on its own ----
+  var lastSync=0, syncing=false;
+  function setSyncLabel(){
+    var ds2=document.getElementById('devState');if(!ds2)return;
+    if(!lastSync){ds2.innerHTML='<i class="dot-sync"></i>Connecting\u2026';return;}
+    var mins=Math.floor((Date.now()-lastSync)/60000);
+    var when=mins<1?'synced just now':mins===1?'synced 1 min ago':'synced '+mins+' min ago';
+    ds2.innerHTML='<i class="dot-sync"></i>Connected \u00b7 '+when;
+  }
+  function setSpin(on){
+    var b=document.getElementById('refreshBtn'),p=document.getElementById('ptr');
+    if(b)b.classList.toggle('spin',on);
+    if(p)p.classList.toggle('spin',on);
+  }
+  function setDev(txt){var ds=document.getElementById('devState');if(ds&&!lastSync)ds.innerHTML='<i class="dot-sync"></i>'+txt;}
+  var RETRY=[3000,5000,8000,12000,15000,20000];   // cover Render's cold start (~50s)
+  function syncWhoop(){
+    if(syncing)return;syncing=true;setSpin(true);
+    if(!lastSync)setDev('Connecting\u2026');
+    attempt(0);
+  }
+  function attempt(n){
+    var ac=('AbortController' in window)?new AbortController():null;
+    if(ac)setTimeout(function(){try{ac.abort();}catch(e){}},65000);
+    fetch(WHOOP_URL,{cache:'no-store',signal:ac?ac.signal:undefined})
+      .then(function(res){if(!res.ok)throw 0;return res.json();})
+      .then(function(d){if(!d||!d.ok)throw 0;applySnapshot(d);syncDone();})
+      .catch(function(){
+        if(n<RETRY.length){ if(!lastSync)setDev('Connecting\u2026');
+          setTimeout(function(){attempt(n+1);},RETRY[n]); }
+        else{ if(!lastSync)setDev('Can\u2019t reach \u2014 pull down to refresh'); syncDone(); }
+      });
+  }
+  function syncDone(){syncing=false;setTimeout(function(){setSpin(false);},450);}
+  syncWhoop();                              // on open
+  setInterval(syncWhoop,180000);            // every 3 minutes
+  setInterval(setSyncLabel,20000);          // keep "X min ago" fresh
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden && Date.now()-lastSync>60000) syncWhoop(); // refresh when you come back
+  });
+  var rbtn=document.getElementById('refreshBtn');
+  if(rbtn)rbtn.addEventListener('click',function(){syncWhoop();});
+  // ---- Pull-to-refresh (swipe down at the top) ----
+  (function(){
+    var ptr=document.getElementById('ptr');if(!ptr)return;
+    var sy=0,pulling=false,dist=0,MAX=80,TRIG=62;
+    function atTop(){return (window.scrollY||document.documentElement.scrollTop||0)<=0;}
+    document.addEventListener('touchstart',function(e){
+      if(cam&&cam.classList.contains('on'))return;
+      if(atTop()&&!syncing){sy=e.touches[0].clientY;pulling=true;dist=0;}
+    },{passive:true});
+    document.addEventListener('touchmove',function(e){
+      if(!pulling)return;
+      dist=e.touches[0].clientY-sy;
+      if(dist<=0){pulling=false;ptr.style.height='0px';return;}
+      var h=Math.min(dist*0.5,MAX);
+      ptr.style.height=h+'px';
+      ptr.style.opacity=Math.min(h/TRIG,1);
+      ptr.style.transition='none';
+    },{passive:true});
+    document.addEventListener('touchend',function(){
+      if(!pulling)return;pulling=false;
+      ptr.style.transition='height .25s ease';
+      if(dist*0.5>=TRIG){ptr.style.height='42px';syncWhoop();
+        setTimeout(function(){ptr.style.height='0px';},900);}
+      else{ptr.style.height='0px';}
+    });
+  })();
+
+  // ---- WHOOP Live: film yourself with your live stats on screen ----
+  var cam=document.getElementById('cam'),camVid=document.getElementById('camVid'),camNote=document.getElementById('camNote');
+  var camStream=null,camFacing='user',camRec=null,camChunks=[],camT0=0,camTimer=null,camDraw=null,camCanvas=null;
+  function camHex(v){return v.indexOf('green')>=0?'#2fd27a':v.indexOf('amber')>=0?'#f5b544':v.indexOf('red')>=0?'#f0564e':v.indexOf('blue')>=0?'#5b9dff':'#ffffff';}
+  function camStat(){var m=SC[cur];document.getElementById('camReco').textContent=m.rec;document.getElementById('camRecoDot').style.background=m.color;document.getElementById('camHr').textContent=LIVE.hr;document.getElementById('camStr').textContent=(LIVE.strain||m.strain).toFixed(1);}
+  function camShowNote(t){document.getElementById('camNoteT').textContent=t;camNote.classList.add('on');}
+  function camOpen(){
+    cam.classList.add('on');camNote.classList.remove('on');camStat();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camShowNote('This browser blocks camera access here. Open Ascent directly in Safari or Chrome to use WHOOP Live.');return;}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1080},height:{ideal:1920}},audio:true})
+      .then(function(s){camStream=s;camVid.srcObject=s;camVid.classList.toggle('mirror',camFacing==='user');})
+      .catch(function(){camShowNote('Couldn\u2019t open the camera. Allow camera access for this page, then tap Record again.');});
+  }
+  function camStop(){camEndRec();if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}cam.classList.remove('on','rec');}
+  function camFlipFn(){camFacing=camFacing==='user'?'environment':'user';if(camStream)camStream.getTracks().forEach(function(t){t.stop();});
+    navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:true})
+      .then(function(s){camStream=s;camVid.srcObject=s;camVid.classList.toggle('mirror',camFacing==='user');}).catch(function(){});}
+  function camFmt(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
+  function camTick(){document.getElementById('camTime').textContent=camFmt(Math.floor((Date.now()-camT0)/1000));}
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function camPaint(ctx,w,h){
+    try{ if(camFacing==='user'){ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(camVid,0,0,w,h);ctx.restore();} else {ctx.drawImage(camVid,0,0,w,h);} }catch(e){return;}
+    var g=ctx.createLinearGradient(0,h*0.58,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.62)');ctx.fillStyle=g;ctx.fillRect(0,h*0.58,w,h*0.42);
+    var m=SC[cur],S=w/1080,pad=Math.round(60*S),base=h-Math.round(h*0.065);
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    ctx.fillStyle='#fff';ctx.font='800 '+Math.round(30*S)+'px system-ui,-apple-system,sans-serif';
+    ctx.fillText('ASCENT',pad,base-Math.round(150*S));
+    var items=[[String(m.rec),'RECOVERY',camHex(m.color)],[String(LIVE.hr),'BPM',null],[(LIVE.strain||m.strain).toFixed(1),'STRAIN',null]];
+    var gap=Math.round(18*S),cardW=(w-pad*2-2*gap)/3,ch=Math.round(104*S),cy=base-Math.round(104*S),x=pad;
+    items.forEach(function(it){
+      ctx.fillStyle='rgba(10,10,12,.5)';roundRect(ctx,x,cy,cardW,ch,Math.round(20*S));ctx.fill();
+      var tx=x+Math.round(18*S),vy=cy+Math.round(52*S);
+      ctx.font='800 '+Math.round(46*S)+'px system-ui,-apple-system,sans-serif';
+      if(it[2]&&it[2]!=='#ffffff'){ctx.fillStyle=it[2];ctx.beginPath();ctx.arc(tx+Math.round(8*S),vy-Math.round(14*S),Math.round(8*S),0,6.3);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(it[0],tx+Math.round(26*S),vy);}
+      else {ctx.fillStyle='#fff';ctx.fillText(it[0],tx,vy);}
+      ctx.fillStyle='rgba(255,255,255,.72)';ctx.font='700 '+Math.round(17*S)+'px system-ui,-apple-system,sans-serif';
+      ctx.fillText(it[1],tx,cy+ch-Math.round(20*S));
+      x+=cardW+gap;
+    });
+  }
+  function camStartRec(){
+    if(!camStream){camOpen();return;}
+    if(typeof MediaRecorder==='undefined'){camShowNote('This browser can\u2019t record video. You can still use the live overlay, or open Ascent in Chrome to record.');return;}
+    var vw=camVid.videoWidth||1080,vh=camVid.videoHeight||1920;
+    camCanvas=camCanvas||document.createElement('canvas');camCanvas.width=vw;camCanvas.height=vh;
+    var ctx=camCanvas.getContext('2d');
+    camDraw=setInterval(function(){camPaint(ctx,vw,vh);},1000/30);
+    var cs=camCanvas.captureStream(30);
+    camStream.getAudioTracks().forEach(function(t){cs.addTrack(t);});
+    var mime='video/mp4';
+    if(!MediaRecorder.isTypeSupported(mime))mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+    try{camRec=new MediaRecorder(cs,{mimeType:mime});}catch(e){try{camRec=new MediaRecorder(cs);}catch(e2){camShowNote('Recording isn\u2019t supported here. Open Ascent in Chrome to record.');clearInterval(camDraw);camDraw=null;return;}}
+    camChunks=[];
+    camRec.ondataavailable=function(e){if(e.data&&e.data.size)camChunks.push(e.data);};
+    camRec.onstop=function(){var blob=new Blob(camChunks,{type:(camRec&&camRec.mimeType)||mime});var fn='ascent-live-'+Date.now()+(blob.type.indexOf('mp4')>=0?'.mp4':'.webm');camSave(blob,fn);};
+    camRec.start();cam.classList.add('rec');camT0=Date.now();camTick();camTimer=setInterval(camTick,500);
+  }
+  function camDL(blob,fn){var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},5000);}
+  function camSave(blob,fn){
+    if(window.claude&&window.claude.use){
+      Promise.resolve(claude.use('downloads')).then(function(d){
+        if(d){d.save({filename:fn,data:blob}).catch(function(){});}
+        else camDL(blob,fn);
+      }).catch(function(){camDL(blob,fn);});
+    } else camDL(blob,fn);
+  }
+  function camEndRec(){if(camTimer){clearInterval(camTimer);camTimer=null;}if(camDraw){clearInterval(camDraw);camDraw=null;}if(camRec&&camRec.state!=='inactive'){try{camRec.stop();}catch(e){}}cam.classList.remove('rec');}
+  document.getElementById('camBtn').addEventListener('click',camOpen);
+  document.getElementById('camClose').addEventListener('click',camStop);
+  document.getElementById('camFlip').addEventListener('click',camFlipFn);
+  document.getElementById('camShoot').addEventListener('click',function(){if(cam.classList.contains('rec'))camEndRec();else camStartRec();});
+  setInterval(function(){if(cam.classList.contains('on'))camStat();},1000);
+})();
+</script>
+</body>
+</html>
